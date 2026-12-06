@@ -468,35 +468,8 @@
   /* ---------- start ---------- */
   (async () => { cfg = await api.settingsGet(); st = await api.replayState(); fill(); })();
 
-  /* ---------- drawing mode ---------- */
-  (async () => {
-    const g = api.gfxInfo ? await api.gfxInfo().catch(() => null) : null; if (!g) return;
-    const draw = () => {
-      const want = $('gfxMode').value;
-      $('gfxRestartRow').hidden = want === g.active;
-      const fast = g.hz.length ? `Your screens: ${g.hz.map(x => x + ' Hz').join(', ')}. ` : '';
-      $('gfxNote').textContent = fast + (want !== g.active ? 'Applies after Rewinder restarts.' : 'Try Compatible if the screen flickers or the mouse lags while Rewinder is open, which can happen on fast or G-Sync / FreeSync monitors.');
-    };
-    const sync = () => { if (cfg) { $('gfxMode').value = cfg.ui.graphics || 'auto'; draw(); } };
-    $('gfxMode').onchange = async () => { cfg = await api.settingsSet({ ui: { graphics: $('gfxMode').value } }); draw(); };
-    $('gfxRestart').onclick = () => api.restart();
-    document.addEventListener('rewinder-cfg-changed', sync);
-    setTimeout(sync, 600);
-  })();
-
-  /* ---------- visual effects ---------- */
-  (() => {
-    let last = null;
-    const draw = () => {
-      if (!last) return;
-      document.documentElement.classList.toggle('fx-lite', !!last.lite);
-      if (document.activeElement !== $('fxMode')) $('fxMode').value = last.effects || 'auto';
-      const now = last.lite ? 'Reduced' : 'Full', hz = last.hz ? ` on this ${last.hz} Hz screen` : '';
-      $('fxNote').textContent = (last.effects === 'auto' ? `Now: ${now}${hz}. ` : '') + 'Reduced turns off blur and soft shadows so the app redraws less. Automatic does this on screens faster than 144 Hz.';
-    };
-    api.onUi(u => { if (u && 'lite' in u) { last = u; draw(); } });
-    $('fxMode').onchange = async () => { cfg = await api.settingsSet({ ui: { effects: $('fxMode').value } }); };
-  })();
+  /* ---------- visual effects: lighter drawing on fast screens (main process decides) ---------- */
+  api.onUi(u => { if (u && 'lite' in u) document.documentElement.classList.toggle('fx-lite', !!u.lite); });
 
   /* ---------- capture method (Windows) ---------- */
   (async () => {

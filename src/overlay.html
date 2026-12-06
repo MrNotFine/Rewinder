@@ -3,14 +3,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src file: data:">
 <title>Rewinder overlay</title>
 <style>
-html,body{margin:0;background:transparent;overflow:hidden;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#efeff4;user-select:none}
-.card{box-sizing:border-box;margin:6px;width:calc(100% - 12px);display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(21,21,22,.9);border:1px solid rgba(149,149,155,.5);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:in .25s cubic-bezier(.2,.9,.3,1.15)}
+html,body{margin:0;width:fit-content;background:transparent;overflow:hidden;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#efeff4;user-select:none}
+.card{box-sizing:border-box;width:400px;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:#161617;border:1px solid #5a5a5f;animation:in .2s ease-out}
 .ic{width:44px;height:44px;border-radius:12px;background:#2e2e30;display:grid;place-items:center;flex:none}
 .t{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}.s{font-size:13px;color:#c8c8cc;margin-top:3px}.h{font-size:12px;color:#8c8c8f;margin-top:3px}
 .bad{border-color:rgba(255,124,131,.6)}.bad .ic{background:#7a2b33}
-.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#95959b;animation:sp .8s linear infinite}
-.badge{box-sizing:border-box;margin:3px;height:30px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:99px;background:rgba(0,0,0,.55);font-size:12px;font-weight:700;letter-spacing:.04em}
-.dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;box-shadow:0 0 8px #ff6b6b}
-@keyframes in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}@keyframes sp{to{transform:rotate(360deg)}}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#95959b;animation:sp .8s steps(8) infinite}
+.badge{box-sizing:border-box;height:30px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:99px;background:#161617;font-size:12px;font-weight:700;letter-spacing:.04em}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;}
+@keyframes in{from{opacity:0}to{opacity:1}}@keyframes sp{to{transform:rotate(360deg)}}
 </style></head>
 <body><div id="root"></div><script src="overlay-view.js"></script></body></html>

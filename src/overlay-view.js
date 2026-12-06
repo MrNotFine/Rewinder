@@ -9,10 +9,12 @@
   };
   window.overlay.on(d => {
     root.replaceChildren();
-    if (d.kind === 'badge') { const b = el('div', 'badge'); b.append(el('span', 'dot'), el('span', null, d.text || 'REC')); root.append(b); return; }
+    // The window is sized to exactly what is drawn, so nothing around the card can show over the game.
+    const fit = () => { const n = root.firstElementChild; if (n) window.overlay.size(Math.ceil(n.offsetWidth), Math.ceil(n.offsetHeight)); };
+    if (d.kind === 'badge') { const b = el('div', 'badge'); b.append(el('span', 'dot'), el('span', null, d.text || 'REC')); root.append(b); fit(); return; }
     const c = el('div', 'card' + (d.bad ? ' bad' : '')); const body = el('div');
     const t = el('div', 't'); if (d.busy) t.append(el('span', 'spin')); t.append(el('span', null, d.title || ''));
     body.append(t); if (d.sub) body.append(el('div', 's', d.sub)); if (d.hint) body.append(el('div', 'h', d.hint));
-    c.append(icon(), body); root.append(c);
+    c.append(icon(), body); root.append(c); fit();
   });
 })();

@@ -1,10 +1,22 @@
 // In-game overlay: a short "clip saved" card and an optional small REC badge, drawn in click-through,
 // always-on-top windows. They show over games in borderless or windowed mode, and over "full screen" games that
 // Windows runs with full-screen optimisations (most DirectX 11/12 games today). True exclusive full screen hides them.
-const { BrowserWindow, screen } = require('electron');
+const { BrowserWindow, screen, ipcMain } = require('electron');
 const path = require('path');
 
 let card = null, badge = null, hideTimer = null;
+
+// The page reports the size of what it drew; the window takes exactly that size (no see-through margin).
+const sized = new Map();
+ipcMain.on('overlay-size', (e, w, h) => {
+  const win = BrowserWindow.fromWebContents(e.sender); if (!win || win.isDestroyed()) return;
+  w = Math.max(20, Math.min(600, Math.round(+w || 0))); h = Math.max(20, Math.min(300, Math.round(+h || 0)));
+  try { win.setContentSize(w, h); } catch {}
+  const r = sized.get(win.id); if (r) { sized.delete(win.id); r(); }
+});
+function draw(win, data) {
+  return new Promise(res => { const t = setTimeout(() => { sized.delete(win.id); res(); }, 400); sized.set(win.id, () => { clearTimeout(t); res(); }); win.webContents.send('overlay', data); });
+}
 
 function make(w, h) {
   const win = new BrowserWindow({
@@ -41,8 +53,8 @@ function ready(win) { return new Promise(r => { if (!win.webContents.isLoading()
 async function showCard(data, ms) {
   if (!card || card.isDestroyed()) card = make(420, 120);
   await ready(card);
-  card.webContents.send('overlay', { kind: 'card', ...data });
-  corner(card, badge && !badge.isDestroyed() && badge.isVisible() ? 44 : 0);
+  await draw(card, { kind: 'card', ...data });
+  corner(card, badge && !badge.isDestroyed() && badge.isVisible() ? badge.getContentBounds().height + 8 : 0);
   if (!card.isVisible()) card.showInactive();
   raise(card); keepOnTop();
   clearTimeout(hideTimer);
@@ -52,7 +64,7 @@ async function setBadge(on, text) {
   if (!on) { if (badge && !badge.isDestroyed()) badge.hide(); return; }
   if (!badge || badge.isDestroyed()) badge = make(170, 36);
   await ready(badge);
-  badge.webContents.send('overlay', { kind: 'badge', text });
+  await draw(badge, { kind: 'badge', text });
   corner(badge, 0);
   if (!badge.isVisible()) badge.showInactive();
   raise(badge); keepOnTop();

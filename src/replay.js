@@ -498,7 +498,7 @@ async function applySettings(patch) {
 }
 function init(c) {
   ctx = c;
-  if (process.env.REWINDER_TEST_CAPTURE) global.__rewinderTest = { saveClip };
+  if (process.env.REWINDER_TEST_CAPTURE) global.__rewinderTest = { saveClip, overlay };
   app.setAppUserModelId('com.rewinder.app');
   session.defaultSession.setDisplayMediaRequestHandler((req, cb) => {
     if (!source) return cb({});
