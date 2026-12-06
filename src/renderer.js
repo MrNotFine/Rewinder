@@ -235,6 +235,7 @@ $('go').onclick = async () => {
   lock(true); stop = false; doneCount = 0; runTotal = todo.length; runStart = Date.now();
   let okN = 0, failN = 0;
   $('job').hidden = false; $('cancel').hidden = false; $('reveal').hidden = true; $('prog').style.width = 0; $('status').textContent = 'Starting…';
+  showJob();
   refresh();
   for (const it of todo) {
     if (stop) break;
@@ -256,19 +257,18 @@ $('go').onclick = async () => {
   if (stop) { $('prog').style.width = 0; $('status').textContent = okN ? `Stopped. ${okN} saved before you cancelled.` : 'Cancelled.'; $('reveal').hidden = !okN; return; }
   $('prog').style.width = '100%';
   const last = items.filter(i => i.status === 'ok').pop();
-  if (todo.length === 1 && okN) $('status').textContent = `Done: ${(last.bytes / 1e6).toFixed(2)} MB\nSaved to ${last.out}`;
+  if (todo.length === 1 && okN) { $('status').textContent = `Done · ${(last.bytes / 1e6).toFixed(2)} MB · ${last.out.split(/[\\/]/).pop()}`; $('status').dataset.ttl = last.out; }
   else $('status').textContent = `Done: ${okN} saved${failN + skippedBig.length ? `, ${failN + skippedBig.length} failed (see the list)` : ''}.` + (last ? `\nLast file: ${last.out}` : '');
   $('reveal').hidden = !last;
+  showJob();
   if (okN) { if ($('ding').checked) beep(); if ($('auto').checked) api.reveal(last.out); api.flash(); }
   refresh();
 };
 $('reveal').onclick = () => { const last = items.filter(i => i.status === 'ok').pop(); if (last) api.reveal(last.out); };
-function beep() {
-  try {
-    const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
-    o.connect(g); g.connect(a.destination); g.gain.value = 0.08; o.frequency.value = 880; o.start(); o.stop(a.currentTime + 0.2);
-  } catch {}
-}
+// keep the progress and the result on screen
+function showJob() { requestAnimationFrame(() => $('job').closest('.card').scrollIntoView({ block: 'nearest', behavior: 'smooth' })); }
+const doneSnd = new Audio('assets/done-sound.wav'); doneSnd.preload = 'auto'; doneSnd.volume = 0.8;
+function beep() { try { doneSnd.currentTime = 0; doneSnd.play().catch(() => {}); } catch {} }
 
 /* ---------- controls ---------- */
 $('s').oninput = () => { if (+$('s').value > +$('e').value - 1) $('s').value = Math.max(0, $('e').value - 1); seek('s'); settingsChanged(); };

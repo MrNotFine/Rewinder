@@ -34,7 +34,7 @@ function rememberExe(label, exe) {
   m[label] = exe; try { fs.writeFileSync(exeFile(), JSON.stringify(m, null, 1)); } catch {}
 }
 const squash = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-let steamLibs = null;
+let steamLibs = null, steamHome = '';
 function steamLibraries() {
   if (process.env.REWINDER_STEAM_DIRS) return process.env.REWINDER_STEAM_DIRS.split(path.delimiter);   // tests
   if (steamLibs) return steamLibs;
@@ -42,7 +42,7 @@ function steamLibraries() {
   for (const p of pf) roots.add(path.join(p, 'Steam'));
   try {   // where Steam is installed, from the registry
     const out = require('child_process').execFileSync('reg', ['query', 'HKCU\\Software\\Valve\\Steam', '/v', 'SteamPath'], { encoding: 'utf8', windowsHide: true, timeout: 3000 });
-    const m = /SteamPath\s+REG_SZ\s+(.+)/i.exec(out); if (m) roots.add(m[1].trim().replace(/\//g, '\\'));
+    const m = /SteamPath\s+REG_SZ\s+(.+)/i.exec(out); if (m) { steamHome = m[1].trim().replace(/\//g, '\\'); roots.add(steamHome); }
   } catch {}
   for (const d of 'CDEFGHIJKLMN') for (const sub of ['Steam', 'SteamLibrary', 'Games\\Steam', 'Games\\SteamLibrary', 'Program Files (x86)\\Steam', 'Program Files\\Steam']) { const p = d + ':\\' + sub; try { if (fs.statSync(p).isDirectory()) roots.add(p); } catch {} }
   for (const exe of Object.values(loadExes())) { const m = /^(.*?)[\\/]steamapps[\\/]common[\\/]/i.exec(exe || ''); if (m) roots.add(m[1]); }
@@ -54,6 +54,49 @@ function steamLibraries() {
   }
   steamLibs = [...new Set([...roots].map(r => path.join(r, 'steamapps', 'common')))].filter(p => { try { return fs.statSync(p).isDirectory(); } catch { return false; } });
   return steamLibs;
+}
+/* ---------- banner art for the Games page, from Steam ---------- */
+// The app id comes from the game's Steam folder (appmanifest_<id>.acf names its install folder). Steam keeps the
+// artwork of installed games on disk; otherwise the same pictures are on Steam's image server.
+const artCache = new Map();
+function steamAppId(exe) {
+  const m = /^(.*?[\\/]steamapps)[\\/]common[\\/]([^\\/]+)/i.exec(exe || ''); if (!m) return '';
+  try {
+    for (const f of fs.readdirSync(m[1])) {
+      if (!/^appmanifest_\d+\.acf$/i.test(f)) continue;
+      const t = fs.readFileSync(path.join(m[1], f), 'utf8');
+      const dir = /"installdir"\s+"([^"]+)"/i.exec(t), id = /"appid"\s+"(\d+)"/i.exec(t);
+      if (dir && id && dir[1].toLowerCase() === m[2].toLowerCase()) return id[1];
+    }
+  } catch {}
+  return '';
+}
+function localArt(id) {
+  const homes = new Set([steamHome, ...steamLibraries().map(c => path.resolve(c, '..', '..'))].filter(Boolean));
+  for (const h of homes) {
+    const cache = path.join(h, 'appcache', 'librarycache');
+    for (const name of ['library_hero.jpg', 'header.jpg']) {
+      const flat = path.join(cache, `${id}_${name}`);
+      if (fs.existsSync(flat)) return flat;
+      const dir = path.join(cache, id);
+      try {
+        if (fs.existsSync(path.join(dir, name))) return path.join(dir, name);
+        for (const sub of fs.readdirSync(dir, { withFileTypes: true })) if (sub.isDirectory() && fs.existsSync(path.join(dir, sub.name, name))) return path.join(dir, sub.name, name);
+      } catch {}
+    }
+  }
+  return '';
+}
+async function gameArt(label, exe) {
+  const key = label + '|' + (exe || '');
+  if (artCache.has(key)) return artCache.get(key);
+  let file = exe && fs.existsSync(exe) ? exe : '';
+  if (!file && label) file = await findExe(label);
+  const id = steamAppId(file);
+  const out = id ? { id, local: (() => { const f = localArt(id); return f ? pathToFileURL(f).href : ''; })(),
+    remote: [`https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/library_hero.jpg`, `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`] } : null;
+  artCache.set(key, out);
+  return out;
 }
 const SKIP_EXE = /(crash|unins|setup|install|redist|vc_?redist|dxsetup|helper|prereq|easyanticheat|eac|battleye|be_|launcher_?helper|report|update|start_?protected|anticheat)/i;
 function bestExe(dir, label) {
@@ -518,6 +561,7 @@ function init(c) {
     });
   });
   ipcMain.handle('clips:fav', (_, f, on) => { if (!inClips(f)) return false; setInfo(f, { fav: !!on }); return !!on; });
+  ipcMain.handle('games:art', async (_, label, exe) => (typeof label === 'string' && label.length < 120 ? gameArt(label, typeof exe === 'string' ? exe : '').catch(() => null) : null));
   ipcMain.handle('games:exe', async (_, label) => (typeof label === 'string' && label.length < 120 ? findExe(label) : ''));
   // Rename a clip (and its separate sounds folder). Names keep their extension and must be valid on Windows.
   ipcMain.handle('clips:rename', async (_, f, name) => {

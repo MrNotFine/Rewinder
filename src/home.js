@@ -272,6 +272,20 @@
     return t;
   }
   let exeOf = () => '';
+  // Steam artwork behind the game's name, when there is any; otherwise the coloured gradient stays.
+  const artLookup = new Map();
+  function bannerArt(n) {
+    if (n === 'Desktop & other' || !api.gameArt) return null;
+    const img = h('img', { class: 'h-c-art', alt: '', 'aria-hidden': 'true', decoding: 'async' });
+    if (!artLookup.has(n)) artLookup.set(n, api.gameArt(n, exeOf(n)).catch(() => null));
+    artLookup.get(n).then(a => {
+      const tries = a ? [a.local, ...a.remote].filter(Boolean) : [];
+      const next = () => { const u = tries.shift(); if (!u) { img.remove(); return; } img.src = u; };
+      img.onload = () => { img.classList.add('on'); img.closest('.h-c-banner')?.classList.add('has-art'); };
+      img.onerror = next; next();
+    });
+    return img;
+  }
   function layoutLauncher() {
     const groups = new Map();
     for (const c of clips) { const g = gameOf(c); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(c); }
@@ -297,17 +311,18 @@
     const btns = h('div', { class: 'h-row' }, save, tog);
     // Recording a different game than the one shown: saving here would save that other game, so say so.
     live(() => {
-      const other = st.running && !isCur && gameSel !== 'Desktop & other' && !!cur;
-      save.hidden = !st.running || other;
+      // only where the buffer is recording what this page is about: this game, or (on "Desktop & other") a screen or app that isn't a game
+      save.hidden = !(st.running && (isCur || (gameSel === 'Desktop & other' && !cur)));
       tog.hidden = st.running || (cfg.replay.mode === 'auto' && !!st.waiting);
     });
     let items = [...groups.get(gameSel)];
     if (gameSort === 'old') items.reverse(); else if (gameSort === 'edited') items = items.filter(edited);
-    const sorts = [['new', 'Newest'], ['old', 'Oldest'], ['edited', 'Edited']];
+    else if (gameSort === 'fav') items.sort((a, b) => (!!b.fav - !!a.fav) || b.mtimeMs - a.mtimeMs);
+    const sorts = [['new', 'Newest'], ['old', 'Oldest'], ['fav', 'Favourites'], ['edited', 'Edited']];
     return h('div', { class: 'h-c' }, side,
       h('main', { class: 'h-c-main' },
         h('section', { class: 'h-c-banner', style: `background:linear-gradient(120deg,hsl(${hue(gameSel)} 10% 27%) 0%,hsl(${(hue(gameSel) + 60) % 360} 8% 19%) 55%,transparent 100%)` },
-          status, h('div', { class: 'h-c-title' }, gameSel === 'Desktop & other' ? null : gameTile(gameSel, exeOf(gameSel), true), h('h1', { text: gameSel, class: gameSel.length > 26 ? 'long' : '' })), h('p', { class: 'h-sub', text: isCur ? `${cfg.replay.gameCapture === 'window' ? 'Records only the game window' : 'Records the screen the game is on'} · ${cfg.replay.seconds} s clips` : `${groups.get(gameSel).length} clip${groups.get(gameSel).length === 1 ? '' : 's'}` }), btns),
+          bannerArt(gameSel), status, h('div', { class: 'h-c-title' }, gameSel === 'Desktop & other' ? null : gameTile(gameSel, exeOf(gameSel), true), h('h1', { text: gameSel, class: gameSel.length > 26 ? 'long' : '' })), h('p', { class: 'h-sub', text: isCur ? `${cfg.replay.gameCapture === 'window' ? 'Records only the game window' : 'Records the screen the game is on'} · ${cfg.replay.seconds} s clips` : `${groups.get(gameSel).length} clip${groups.get(gameSel).length === 1 ? '' : 's'}` }), btns),
         h('section', { class: 'h-c-clips', 'aria-label': gameSel + ' clips' },
           h('div', { class: 'h-sechead' }, h('h2', { text: `${groups.get(gameSel).length} clip${groups.get(gameSel).length === 1 ? '' : 's'} from ${gameSel}` }),
             h('div', { class: 'h-row' }, sorts.map(([k, l]) => h('button', { class: 'h-fchip', 'aria-pressed': String(gameSort === k), text: l, onclick: () => { gameSort = k; render(); } })))),

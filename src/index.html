@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src file:; img-src file: data:"><title>Rewinder</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src file:; img-src file: data: https://cdn.cloudflare.steamstatic.com"><title>Rewinder</title>
 <style>
 :root{--btn:#f7f7fd;--btnh:#ececf2;--bline:#c9c9ce;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%2363636a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--bg:#f2f2f8;--card:#fff;--ink:#181819;--mut:#606062;--line:#e4e4ea;--acc:#272729;--accink:#fff;--soft:#ebebf1;--good:#15803d;--mid:#a16207;--bad:#c2323c}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--btn:#252527;--btnh:#2f2f31;--bline:#464649;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%23a1a1a9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--bg:#111112;--card:#1a1a1c;--ink:#ececf2;--mut:#a2a2a6;--line:#2b2b2d;--acc:#e4e4ea;--accink:#141415;--soft:#2a2a2c;--good:#4ade80;--mid:#f0ad45;--bad:#ff7c83}}
@@ -719,7 +719,7 @@ button:not(:disabled):active,.h-tile:active{transform:scale(.97)}
 .h2tool .gico::after{top:auto;bottom:calc(100% + 8px)}
 /* page scroll bar drawn over the page (scroll.js) */
 html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}
-#oscroll{position:fixed;right:3px;width:10px;z-index:45;pointer-events:none;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+#oscroll{position:fixed;right:2px;width:11px;z-index:45;pointer-events:none;border-radius:6px;background:var(--card)}
 #oscroll .thumb{position:absolute;top:0;left:2px;right:2px;border-radius:99px;background:var(--acc);pointer-events:auto;cursor:default;transition:background-color .15s var(--ease)}
 #oscroll .thumb:hover,#oscroll.drag .thumb{background:color-mix(in srgb,var(--acc) 82%,var(--ink))}
 /* every other scroll bar looks like the one in Settings */
@@ -756,6 +756,37 @@ body.is-scrolling .clip,body.is-scrolling .h-clip{pointer-events:none}
 .cmitem:hover,.cmitem:focus-visible{background:var(--btnh);outline:none}
 .cmitem:hover svg{color:var(--ink)}
 #galGrid[data-s=s] .clip>.favbtn{width:28px;height:28px;top:6px;right:6px}
+/* ---- 2.0.1 ---- */
+/* text can't be selected by accident; only where you type */
+body{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:text;user-select:text}
+/* mini: clip length buttons with their text centred */
+.h-d-len button{display:flex;align-items:center;justify-content:center;padding:0 6px;line-height:1}
+/* thumbnail sizes: centred when folded, tooltips on every button */
+.galbar .gsize{gap:0}
+.galbar .gsize:hover .gico+.gico,.galbar .gsize:focus-within .gico+.gico{margin-left:2px}
+.galbar .gsize:hover .gico,.galbar .gsize:focus-within .gico{overflow:visible}
+.galbar .gsize .gico::after{top:calc(100% + 8px)}
+/* Steam artwork on the Games page */
+.h-c-banner{position:relative;overflow:hidden;isolation:isolate}
+.h-c-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:0;transition:opacity .6s var(--ease);z-index:-2;pointer-events:none}
+.h-c-art.on{opacity:1}
+.h-c-banner.has-art::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(12,12,14,.88) 0%,rgba(12,12,14,.6) 42%,rgba(12,12,14,.15) 100%),linear-gradient(0deg,rgba(12,12,14,.55),transparent 55%)}
+.h-fchip[aria-pressed=true]:hover,.h-fchip[aria-pressed=true]:not(:disabled):hover{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+/* compress: the result stays in view */
+#page-compress:has(#job:not([hidden])) #go{height:48px;font-size:16px}
+#page-compress #job{margin-top:10px!important;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+#page-compress #job[hidden]{display:none}
+#page-compress #job .bar{grid-column:1/-1}
+#page-compress #job .note{margin:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#page-compress #job .row{margin:0;flex-wrap:nowrap}
+/* hover labels for anything with a title: same look as the icon tooltips */
+.tippill{position:fixed;z-index:70;max-width:340px;white-space:normal;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:8px;pointer-events:none;box-shadow:var(--sh1);animation:tipin .12s ease-out}
+/* page scroll bar: same look as the one in Settings, with its little arrows */
+#oscroll .arr{position:absolute;left:0;right:0;height:12px;display:grid;place-items:center;pointer-events:auto;color:var(--acc);opacity:.85}
+#oscroll .arr:hover{opacity:1}
+#oscroll .arr svg{width:7px;height:7px}
+#oscroll .arr.up{top:0}#oscroll .arr.down{bottom:0}
 /* ---- 1.5.0: layouts for smaller windows (kept last so nothing overrides them) ---- */
 @media(max-width:1250px){
  #page-clip .hero{grid-template-columns:minmax(0,1fr) auto}

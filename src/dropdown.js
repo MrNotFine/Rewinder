@@ -20,6 +20,31 @@
   }
   const hideTip = () => { tip.hidden = true; };
   window.rewinderTip = { show: showTip, hide: hideTip };
+  // Hover labels for anything with a title, in the app's own tooltip style instead of Windows' grey box.
+  const pill = document.createElement('div');
+  pill.className = 'tippill'; pill.setAttribute('role', 'tooltip'); pill.hidden = true;
+  document.body.append(pill);
+  let pillT = 0, pillEl = null;
+  const hidePill = () => { clearTimeout(pillT); pill.hidden = true; pillEl = null; };
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[title],[data-ttl]');
+    if (!el || el === pillEl || el.closest('#ddmenu,.cardmenu')) return;
+    if (el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.dataset.ttl = t; }
+    const text = el.dataset.ttl; if (!text) return;
+    hidePill(); pillEl = el;
+    pillT = setTimeout(() => {
+      if (pillEl !== el || !el.isConnected || !el.matches(':hover')) return;
+      pill.textContent = text; pill.hidden = false;
+      const r = el.getBoundingClientRect(), p = pill.getBoundingClientRect();
+      let x = r.left + r.width / 2 - p.width / 2, y = r.bottom + 8;
+      if (y + p.height > innerHeight - 6) y = r.top - p.height - 8;
+      pill.style.left = Math.max(6, Math.min(x, innerWidth - p.width - 6)) + 'px'; pill.style.top = Math.max(6, y) + 'px';
+    }, 450);
+  });
+  document.addEventListener('mouseout', e => { if (pillEl && !pillEl.contains(e.relatedTarget)) hidePill(); });
+  document.addEventListener('mousedown', hidePill, true);
+  addEventListener('scroll', hidePill, { passive: true, capture: true });
+  addEventListener('keydown', hidePill, true);
   // Anything marked data-fulltip shows its full text (a select: the chosen option) on hover.
   document.addEventListener('mouseover', e => {
     const el = e.target.closest && e.target.closest('[data-fulltip]');
