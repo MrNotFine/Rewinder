@@ -9,7 +9,7 @@ const DEFAULTS = {
     // 1.3: separate sound tracks and game detection
     tracks: true, embed: false, micDevice: '', micLabel: '', sound: true, overlay: true, recBadge: false, mode: 'manual', gameCapture: 'screen', captureMethod: 'auto', games: [], notGames: []
   },
-  ui: { zoom: 'auto', launch: false, streamdeck: true }
+  ui: { zoom: 'auto', launch: false, streamdeck: true, graphics: 'auto', effects: 'auto' }
 };
 let cache = null;
 const file = () => path.join(app.getPath('userData'), 'rewinder-settings.json');
@@ -31,7 +31,7 @@ function cleanReplay(r) {
 }
 function cleanUi(u) {
   const z = +u.zoom;
-  return { zoom: u.zoom === 'auto' || !Number.isFinite(z) ? 'auto' : Math.min(3, Math.max(0.6, Math.round(z * 100) / 100)), launch: !!u.launch, streamdeck: u.streamdeck !== false };
+  return { zoom: u.zoom === 'auto' || !Number.isFinite(z) ? 'auto' : Math.min(3, Math.max(0.6, Math.round(z * 100) / 100)), launch: !!u.launch, streamdeck: u.streamdeck !== false, graphics: ['auto', 'compat', 'software'].includes(u.graphics) ? u.graphics : 'auto', effects: ['auto', 'full', 'reduced'].includes(u.effects) ? u.effects : 'auto' };
 }
 const build = (r, u) => ({ replay: cleanReplay({ ...DEFAULTS.replay, ...(r || {}) }), ui: cleanUi({ ...DEFAULTS.ui, ...(u || {}) }) });
 function get() {

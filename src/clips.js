@@ -468,6 +468,36 @@
   /* ---------- start ---------- */
   (async () => { cfg = await api.settingsGet(); st = await api.replayState(); fill(); })();
 
+  /* ---------- drawing mode ---------- */
+  (async () => {
+    const g = api.gfxInfo ? await api.gfxInfo().catch(() => null) : null; if (!g) return;
+    const draw = () => {
+      const want = $('gfxMode').value;
+      $('gfxRestartRow').hidden = want === g.active;
+      const fast = g.hz.length ? `Your screens: ${g.hz.map(x => x + ' Hz').join(', ')}. ` : '';
+      $('gfxNote').textContent = fast + (want !== g.active ? 'Applies after Rewinder restarts.' : 'Try Compatible if the screen flickers or the mouse lags while Rewinder is open, which can happen on fast or G-Sync / FreeSync monitors.');
+    };
+    const sync = () => { if (cfg) { $('gfxMode').value = cfg.ui.graphics || 'auto'; draw(); } };
+    $('gfxMode').onchange = async () => { cfg = await api.settingsSet({ ui: { graphics: $('gfxMode').value } }); draw(); };
+    $('gfxRestart').onclick = () => api.restart();
+    document.addEventListener('rewinder-cfg-changed', sync);
+    setTimeout(sync, 600);
+  })();
+
+  /* ---------- visual effects ---------- */
+  (() => {
+    let last = null;
+    const draw = () => {
+      if (!last) return;
+      document.documentElement.classList.toggle('fx-lite', !!last.lite);
+      if (document.activeElement !== $('fxMode')) $('fxMode').value = last.effects || 'auto';
+      const now = last.lite ? 'Reduced' : 'Full', hz = last.hz ? ` on this ${last.hz} Hz screen` : '';
+      $('fxNote').textContent = (last.effects === 'auto' ? `Now: ${now}${hz}. ` : '') + 'Reduced turns off blur and soft shadows so the app redraws less. Automatic does this on screens faster than 144 Hz.';
+    };
+    api.onUi(u => { if (u && 'lite' in u) { last = u; draw(); } });
+    $('fxMode').onchange = async () => { cfg = await api.settingsSet({ ui: { effects: $('fxMode').value } }); };
+  })();
+
   /* ---------- capture method (Windows) ---------- */
   (async () => {
     const m = api.captureMethod ? await api.captureMethod().catch(() => null) : null;
@@ -546,7 +576,7 @@
     if (u) showUpdate(u);
     else {
       const info = api.updateInfo ? await api.updateInfo().catch(() => ({})) : {};
-      if (info.error) { if ($('updState')) $('updState').textContent = '· could not check'; toast('Could not check for updates', { sub: 'GitHub could not be reached. Rewinder tries again next time it starts.', bad: true }); }
+      if (info.error) { if ($('updState')) $('updState').textContent = '· could not check'; toast('Could not check for updates', { sub: `${/limiting/.test(info.error) ? info.error + '.' : 'GitHub could not be reached (' + info.error + ').'} Rewinder tries again next time it starts.`, bad: true }); }
       else { if ($('updState')) $('updState').textContent = '· you have the newest version'; toast('Rewinder is up to date', { sub: info.repo ? 'You have the newest version.' : 'Save a newer Rewinder-update zip to your Downloads to update.' }); }
     }
   }

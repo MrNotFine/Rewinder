@@ -12,7 +12,16 @@ const settings = require('./settings');
 // "Automatic" picks Graphics Capture on Windows 11 and Desktop Duplication on Windows 10. Chromium reads this at start-up only.
 const WIN11 = process.platform === 'win32' && (Number(require('os').release().split('.')[2]) || 0) >= 22000;
 const CAPTURE = (() => { let m = 'auto'; try { m = settings.get().replay.captureMethod; } catch {} return m === 'wgc' || m === 'dxgi' ? m : (WIN11 ? 'wgc' : 'dxgi'); })();
-if (process.platform === 'win32' && CAPTURE === 'dxgi') app.commandLine.appendSwitch('disable-features', 'AllowWgcScreenCapturer');
+// How the window is drawn. "Compatible" stops Chromium handing its frames to Windows as a flip-model surface,
+// which on some fast or variable-refresh (G-Sync / FreeSync) monitors makes the screen flicker and the mouse lag.
+// "Software" draws without the graphics card at all (slowest, last resort). Read at start-up only.
+const GFX = (() => { let g = 'auto'; try { g = settings.get().ui.graphics; } catch {} return g === 'compat' || g === 'software' ? g : 'auto'; })();
+const disabled = [];
+if (process.platform === 'win32' && CAPTURE === 'dxgi') disabled.push('AllowWgcScreenCapturer');
+if (GFX === 'compat') { app.commandLine.appendSwitch('disable-direct-composition'); disabled.push('DirectCompositionVideoOverlays'); }
+if (GFX === 'software') app.disableHardwareAcceleration();
+if (disabled.length) app.commandLine.appendSwitch('disable-features', disabled.join(','));   // one list: a second switch would replace the first
+ipcMain.handle('gfx:info', () => { let hz = []; try { hz = screen.getAllDisplays().map(d => Math.round(d.displayFrequency || 0)).filter(Boolean); } catch {} return { active: GFX, hz }; });
 ipcMain.handle('capture:method', () => ({ active: CAPTURE, win11: WIN11, windows: process.platform === 'win32' }));
 ipcMain.handle('app:restart', () => { app.relaunch(); quitting = true; app.quit(); });
 const { probe, compress } = require('./encoder');
@@ -53,9 +62,22 @@ function zoomNow() {
     return Math.max(1, Math.min(byScreen, byWindow));
   } catch { return 1; }
 }
+// Visual effects: blur and soft shadows cost the graphics card a redraw on every hover change, and a
+// 240-280 Hz screen asks for that four times as often as 60 Hz. "auto" switches them off when the window
+// sits on a screen faster than 144 Hz (and in Software drawing mode); "full"/"reduced" force either way.
+const LITE_HZ = 144;
+function windowHz() {
+  if (process.env.REWINDER_FAKE_HZ) return +process.env.REWINDER_FAKE_HZ;
+  try { const d = win && !win.isDestroyed() ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay(); return Math.round(d.displayFrequency || 0); } catch { return 0; }
+}
+function effectsLite(u) {
+  if (u.effects === 'reduced') return true;
+  if (u.effects === 'full') return false;
+  return GFX === 'software' || windowHz() > LITE_HZ;
+}
 function applyUi() {
   const u = settings.get().ui;
-  if (win && !win.isDestroyed()) { win.webContents.setZoomFactor(zoomNow()); send('ui-state', { zoom: zoomNow(), auto: u.zoom === 'auto', launch: u.launch }); }
+  if (win && !win.isDestroyed()) { win.webContents.setZoomFactor(zoomNow()); send('ui-state', { zoom: zoomNow(), auto: u.zoom === 'auto', launch: u.launch, effects: u.effects || 'auto', lite: effectsLite(u), hz: windowHz() }); }
   if (app.isPackaged) { try { app.setLoginItemSettings({ openAtLogin: u.launch, args: u.launch ? ['--hidden'] : [] }); } catch {} }
 }
 function stepZoom(dir) {
@@ -252,6 +274,7 @@ else {
     Menu.setApplicationMenu(null); makeTray();
     create(process.argv.includes('--hidden') && !!tray && settings.get().ui.launch);
     screen.on('display-metrics-changed', applyUi);
+    screen.on('display-added', applyUi); screen.on('display-removed', applyUi);
     replay.init({ ffmpeg, getWin: () => win, showWindow, send, applyUi });
     const deck = require('./streamdeck');   // local API for the Stream Deck plugin
     deck.init({ replay: replay.api, showWindow, send });

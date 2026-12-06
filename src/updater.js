@@ -64,12 +64,26 @@ const API = () => process.env.REWINDER_GITHUB_API || 'https://api.github.com';
 async function get(url, asText) {
   const r = await net.fetch(url, { headers: { 'User-Agent': 'Rewinder/' + app.getVersion(), Accept: asText === 'json' ? 'application/vnd.github+json' : '*/*' }, cache: 'no-store' });
   if (r.status === 404 && asText === 'json') return null;   // no release published yet
-  if (!r.ok) throw new Error('GitHub answered ' + r.status);
+  if (!r.ok) { const e = new Error(r.status === 403 || r.status === 429 ? 'GitHub is limiting update checks from this network for now' : 'GitHub answered ' + r.status); e.status = r.status; throw e; }
   return asText === 'json' ? r.json() : asText ? r.text() : Buffer.from(await r.arrayBuffer());
+}
+const WEB = () => process.env.REWINDER_GITHUB_WEB || 'https://github.com';
+// Without GitHub's API (which allows only 60 checks an hour per network, shared by everyone behind the same
+// internet address): the release page redirects to the newest tag, and the files have fixed download links.
+async function checkGithubWeb(name) {
+  const r = await net.fetch(`${WEB()}/${name}/releases/latest`, { headers: { 'User-Agent': 'Rewinder/' + app.getVersion() }, cache: 'no-store' });
+  if (!r.ok) throw new Error('GitHub answered ' + r.status);
+  const m = /\/releases\/tag\/([^/?#]+)/.exec(r.url || ''); if (!m) return null;   // no release yet
+  const tag = decodeURIComponent(m[1]), version = tag.replace(/^v/i, '');
+  if (!/^\d+(\.\d+)*$/.test(version) || !newer(version, app.getVersion())) return null;
+  const base = `${WEB()}/${name}/releases/download/${encodeURIComponent(tag)}/`;
+  return { version, path: 'Rewinder-update.zip', savedAt: Date.now(), remote: base + 'Rewinder-update.zip', sha: base + 'Rewinder-update.zip.sha256', shaOptional: true, size: 0, source: 'github', notes: '' };
 }
 async function checkGithub() {
   const name = repo(); if (!/^[\w.-]+\/[\w.-]+$/.test(name)) return null;
-  const rel = await get(`${API()}/repos/${name}/releases/latest`, 'json');
+  let rel;
+  try { rel = await get(`${API()}/repos/${name}/releases/latest`, 'json'); }
+  catch (e) { return checkGithubWeb(name).catch(() => { throw e; }); }   // API refused or unreachable: try the release page
   if (!rel) return null;
   const version = String(rel.tag_name || '').replace(/^v/i, '');
   const asset = (rel.assets || []).find(a => NAME.test(a.name));
@@ -94,8 +108,12 @@ async function download(f) {
   const data = await get(f.remote);
   if (f.size && data.length !== f.size) throw new Error('The download was incomplete.');
   if (f.sha) {
-    const want = (await get(f.sha, true)).trim().split(/\s+/)[0].toLowerCase();
-    if (crypto.createHash('sha256').update(data).digest('hex') !== want) throw new Error('The download did not match its checksum.');
+    let txt = null;
+    try { txt = await get(f.sha, true); } catch (e) { if (!(f.shaOptional && e.status === 404)) throw e; }
+    if (txt != null) {
+      const want = txt.trim().split(/\s+/)[0].toLowerCase();
+      if (crypto.createHash('sha256').update(data).digest('hex') !== want) throw new Error('The download did not match its checksum.');
+    }
   }
   const dir = path.join(os.tmpdir(), 'rewinder-update', 'github-' + f.version), zip = dir + '.zip';
   fs.mkdirSync(path.dirname(zip), { recursive: true }); fs.writeFileSync(zip, data);
