@@ -1,0 +1,7 @@
+node_modules/
+dist/
+bin/ffmpeg.exe
+bin/ffmpeg
+*.log
+.DS_Store
+Thumbs.db

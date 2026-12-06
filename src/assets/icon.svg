@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#141417"/>
+    </linearGradient>
+    <linearGradient id="hi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4d4d8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#hi)"/>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="54.5" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="3"/>
+  <!-- rewind arc: open at the top left, arrowhead at the top pointing back -->
+  <path d="M136 54 A76 76 0 1 1 57 101" fill="none" stroke="url(#fg)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M90 54 L134 26 V82 Z" fill="url(#fg)" stroke="url(#fg)" stroke-width="8" stroke-linejoin="round"/>
+  <!-- rewind triangles -->
+  <path d="M98 130 L128 108 V152 Z M126 130 L156 108 V152 Z" fill="url(#fg)" stroke="url(#fg)" stroke-width="6" stroke-linejoin="round"/>
+</svg>

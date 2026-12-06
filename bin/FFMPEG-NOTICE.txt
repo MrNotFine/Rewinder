@@ -1,0 +1,4 @@
+ffmpeg.exe is an unmodified static FFmpeg build distributed by the ffmpeg-static project
+(https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1), licensed under the GPL.
+FFmpeg source code: https://github.com/FFmpeg/FFmpeg
+x264 source code: https://code.videolan.org/videolan/x264
