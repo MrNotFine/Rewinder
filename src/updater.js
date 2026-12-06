@@ -77,6 +77,19 @@ async function checkGithub() {
   const sum = (rel.assets || []).find(a => a.name === asset.name + '.sha256');
   return { version, path: asset.name, savedAt: Date.parse(rel.published_at) || Date.now(), remote: asset.browser_download_url, sha: sum && sum.browser_download_url, size: asset.size, source: 'github', notes: String(rel.body || '').slice(0, 600) };
 }
+// Where src/ and package.json are inside an unpacked update: at the top, or inside one folder (a zip of a folder).
+function updateRoot(dir) {
+  const ok = d => {
+    try {
+      const p = JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8'));
+      if (p.version && /^(rewinder|clipfit)$/i.test(p.name || '') && fs.existsSync(path.join(d, 'src', 'main.js'))) return { dir: d, version: String(p.version) };
+    } catch {}
+    return null;
+  };
+  let r = ok(dir); if (r) return r;
+  try { for (const e of fs.readdirSync(dir, { withFileTypes: true })) if (e.isDirectory() && (r = ok(path.join(dir, e.name)))) return r; } catch {}
+  return null;
+}
 async function download(f) {
   const data = await get(f.remote);
   if (f.size && data.length !== f.size) throw new Error('The download was incomplete.');
@@ -87,8 +100,14 @@ async function download(f) {
   const dir = path.join(os.tmpdir(), 'rewinder-update', 'github-' + f.version), zip = dir + '.zip';
   fs.mkdirSync(path.dirname(zip), { recursive: true }); fs.writeFileSync(zip, data);
   if (!(await unzip(zip, dir))) throw new Error('The downloaded update could not be unpacked.');
-  let v = ''; try { v = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version; } catch {}
-  if (v !== f.version || !fs.existsSync(path.join(dir, 'src', 'main.js'))) throw new Error('The downloaded file is not a Rewinder update.');
+  const pkg = updateRoot(dir);
+  if (!pkg) throw new Error(`The file attached to the release (${f.path}) does not contain Rewinder's src folder and package.json`);
+  // The release tag and the version inside the file should match; if they don't, trust the file as long as it is newer.
+  if (pkg.version !== f.version) {
+    if (!newer(pkg.version, app.getVersion())) throw new Error(`The release is tagged ${f.version}, but the file inside is version ${pkg.version}`);
+    f.version = pkg.version;
+  }
+  return pkg.dir;
   return dir;
 }
 
@@ -96,10 +115,9 @@ async function checkLocal() {
   const current = app.getVersion();
   for (const f of search().slice(0, 4)) {           // the newest few: an older zip lying around is never "newer"
     const dir = tmpFor(f);
-    if (!fs.existsSync(path.join(dir, 'package.json')) && !(await unzip(f.path, dir))) continue;
-    let v = ''; try { v = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version; } catch {}
-    if (!v || !fs.existsSync(path.join(dir, 'src', 'main.js'))) continue;
-    if (newer(v, current)) return { version: v, path: f.path, savedAt: f.mtimeMs, dir, source: 'file' };
+    if (!updateRoot(dir) && !(await unzip(f.path, dir))) continue;
+    const pkg = updateRoot(dir); if (!pkg) continue;
+    if (newer(pkg.version, current)) return { version: pkg.version, path: f.path, savedAt: f.mtimeMs, dir: pkg.dir, source: 'file' };
   }
   return null;
 }
@@ -137,7 +155,11 @@ async function install(beforeCopy) {
   if (/\.asar$/i.test(appDir)) return { error: 'This copy of Rewinder cannot update itself. Download the full version from the releases page instead.' };
   try {
     if (!found.dir) found.dir = await download(found);     // a GitHub release: fetch it now
-  } catch (e) { return { error: 'Could not download the update: ' + String(e.message || e).replace(/\.$/, '') + '.' }; }
+  } catch (e) {
+    const local = await checkLocal().catch(() => null);
+    if (local && !newer(found.version, local.version)) found = local;   // a saved update zip works just as well
+    else return { error: 'Could not download the update: ' + String(e.message || e).replace(/\.$/, '') + '.' };
+  }
   try {
     if (beforeCopy) await beforeCopy();
     copyDir(path.join(found.dir, 'src'), path.join(appDir, 'src'));
