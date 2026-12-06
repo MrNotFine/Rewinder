@@ -24,6 +24,7 @@ Everything runs on your PC: nothing is uploaded.
 3. Rewinder is not code-signed, so Windows SmartScreen may warn you the first time: click **More info → Run anyway**.
 
 Rewinder checks this page for a new version each time it starts and installs it with one click.
+Settings and clips from ClipFit (the old name) are moved over automatically.
 
 ## Building from source
 

@@ -77,6 +77,8 @@ function create(hidden) {
   let sized = 0, resizing = false;
   win.on('resize', () => shapeMini());
   win.on('maximize', () => shapeMini()); win.on('unmaximize', () => shapeMini());
+  win.on('enter-full-screen', () => shapeMini()); win.on('leave-full-screen', () => shapeMini());
+  win.once('ready-to-show', () => shapeMini()); setTimeout(shapeMini, 500);
   win.on('resize', () => {
     if (!resizing) { resizing = true; send('ui-resizing', true); }
     clearTimeout(sized); sized = setTimeout(() => { resizing = false; send('ui-resizing', false); onResize(); }, 160);
@@ -192,7 +194,8 @@ ipcMain.handle('ui:titlebar', (_, c) => {
 });
 // Mini mode: a small always-on-top window (layout D). The normal size comes back when leaving it.
 let normalBounds = null, wasMax = false, mini = false;
-// Windows 11 rounds every window's corners itself. Windows 10 doesn't, so there the mini window is cut to a rounded shape.
+// Windows 11 rounds every window's corners itself. Windows 10 doesn't, so there the window is cut to a rounded shape
+// (not while maximised or full screen, where corners should be square).
 const ROUND_BY_HAND = process.platform === 'win32' && (Number(require('os').release().split('.')[2]) || 0) < 22000;
 function roundedShape(w, h, r = 10) {
   const rects = [];
@@ -205,7 +208,10 @@ function roundedShape(w, h, r = 10) {
 }
 function shapeMini() {
   if (!ROUND_BY_HAND || !win || win.isDestroyed()) return;
-  try { if (mini && !win.isMaximized()) { const [w, h] = win.getSize(); win.setShape(roundedShape(w, h)); } else win.setShape([]); } catch {}
+  try {
+    if (!win.isMaximized() && !win.isFullScreen()) { const [w, h] = win.getSize(); win.setShape(roundedShape(w, h, mini ? 10 : 8)); }
+    else win.setShape([]);
+  } catch {}
 }
 ipcMain.handle('ui:mini', (_, on) => {
   if (!win || win.isDestroyed()) return false;

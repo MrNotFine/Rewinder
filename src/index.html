@@ -787,6 +787,17 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
 #oscroll .arr:hover{opacity:1}
 #oscroll .arr svg{width:7px;height:7px}
 #oscroll .arr.up{top:0}#oscroll .arr.down{bottom:0}
+/* compress: right column ends level with the left one, and fits the default window */
+#page-compress .pgrid>aside.pcol{display:flex;flex-direction:column;gap:14px;min-height:0}
+#page-compress .pgrid{flex:0 0 auto}   /* rows as tall as their content; the two columns then end level */
+#page-compress:has(#loaded:not([hidden])) .pgrid>main.pcol>details:last-of-type{margin-top:auto}
+#page-compress .pgrid>aside.pcol>section:nth-last-child(2){flex:1 1 auto;display:flex;flex-direction:column}
+#page-compress .pgrid>aside.pcol>section:nth-last-child(2) #stats:not([hidden]){margin-top:auto;padding-top:12px}
+#page-compress:has(#job:not([hidden])) #fitText{display:none}
+#page-compress #stats:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}
+#page-compress #stats .stat{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 11px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--bg) 45%,transparent);font-size:12.5px;color:var(--mut);min-width:0}
+#page-compress #stats .stat b{text-align:left;font-size:15px;line-height:1.25;color:var(--ink)}
+#page-compress #stats .stat[hidden]{display:none}
 /* ---- 1.5.0: layouts for smaller windows (kept last so nothing overrides them) ---- */
 @media(max-width:1250px){
  #page-clip .hero{grid-template-columns:minmax(0,1fr) auto}
