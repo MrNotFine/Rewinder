@@ -468,6 +468,25 @@
   /* ---------- start ---------- */
   (async () => { cfg = await api.settingsGet(); st = await api.replayState(); fill(); })();
 
+  /* ---------- capture method (Windows) ---------- */
+  (async () => {
+    const m = api.captureMethod ? await api.captureMethod().catch(() => null) : null;
+    if (!m || !m.windows) return;
+    $('capBox').hidden = false;
+    const name = v => v === 'wgc' ? 'Windows Graphics Capture' : 'Desktop Duplication';
+    const draw = () => {
+      const want = $('capMethod').value, eff = want === 'auto' ? (m.win11 ? 'wgc' : 'dxgi') : want;
+      $('capNote').textContent = `Now using ${name(m.active)}. ` + (eff !== m.active ? `${name(eff)} is used after Rewinder restarts.` :
+        m.active === 'wgc' ? 'Best on high refresh-rate monitors. On Windows 10 it shows a yellow border around what is recorded.' : 'No yellow border, but on fast monitors (144 Hz and up) the mouse can stutter or flicker while recording. Switch to Graphics Capture if that happens.');
+      $('capRestartRow').hidden = eff === m.active;
+    };
+    const sync = () => { if (cfg) { $('capMethod').value = cfg.replay.captureMethod || 'auto'; draw(); } };
+    $('capMethod').onchange = async () => { cfg = await api.settingsSet({ replay: { captureMethod: $('capMethod').value } }); draw(); };
+    $('capRestart').onclick = () => api.restart();
+    document.addEventListener('rewinder-cfg-changed', sync);
+    setTimeout(sync, 600);
+  })();
+
   /* ---------- Stream Deck ---------- */
   async function drawDeck(state) {
     const s = state || (api.deckState ? await api.deckState().catch(() => null) : null); if (!s) return;

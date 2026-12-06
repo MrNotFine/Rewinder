@@ -7,7 +7,7 @@ const DEFAULTS = {
     autostart: false, hotkey: 'Ctrl+Alt+C', seconds: 30, source: '', fps: 30, maxHeight: 1080, mbps: 8,
     system: true, mic: true, dir: '', notify: true, tray: true,
     // 1.3: separate sound tracks and game detection
-    tracks: true, embed: false, micDevice: '', micLabel: '', sound: true, overlay: true, recBadge: false, mode: 'manual', gameCapture: 'screen', games: [], notGames: []
+    tracks: true, embed: false, micDevice: '', micLabel: '', sound: true, overlay: true, recBadge: false, mode: 'manual', gameCapture: 'screen', captureMethod: 'auto', games: [], notGames: []
   },
   ui: { zoom: 'auto', launch: false, streamdeck: true }
 };
@@ -26,7 +26,7 @@ function cleanReplay(r) {
     mbps: clampInt(r.mbps, 1, 50, d.mbps), system: !!r.system, mic: !!r.mic,
     dir: typeof r.dir === 'string' ? r.dir : '', notify: !!r.notify, tray: !!r.tray,
     tracks: !!r.tracks, sound: r.sound !== false, overlay: r.overlay !== false, recBadge: !!r.recBadge, embed: !!r.embed, micDevice: typeof r.micDevice === 'string' ? r.micDevice.slice(0, 300) : '', micLabel: typeof r.micLabel === 'string' ? r.micLabel.slice(0, 200) : '', mode: r.mode === 'auto' ? 'auto' : 'manual',
-    gameCapture: r.gameCapture === 'window' ? 'window' : 'screen', games: exeList(r.games), notGames: exeList(r.notGames)
+    gameCapture: r.gameCapture === 'window' ? 'window' : 'screen', captureMethod: ['auto', 'wgc', 'dxgi'].includes(r.captureMethod) ? r.captureMethod : 'auto', games: exeList(r.games), notGames: exeList(r.notGames)
   };
 }
 function cleanUi(u) {

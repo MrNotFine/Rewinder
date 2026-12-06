@@ -4,12 +4,19 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 require('./migrate').run();   // first start after the app was renamed: bring settings and clips along
 
-// Screen recording: use Windows' desktop duplication instead of Windows Graphics Capture for whole-screen capture.
-// It records full-screen games just as well and Windows doesn't draw its yellow "being captured" border around the screen.
-app.commandLine.appendSwitch('disable-features', 'AllowWgcScreenCapturer');
+const settings = require('./settings');
+
+// How the screen is captured on Windows:
+//  - Windows Graphics Capture: smooth on high refresh-rate monitors (and with G-Sync / FreeSync); Windows 10 draws a yellow border.
+//  - Desktop Duplication: no border on Windows 10, but on fast monitors it can make the mouse stutter or flicker.
+// "Automatic" picks Graphics Capture on Windows 11 and Desktop Duplication on Windows 10. Chromium reads this at start-up only.
+const WIN11 = process.platform === 'win32' && (Number(require('os').release().split('.')[2]) || 0) >= 22000;
+const CAPTURE = (() => { let m = 'auto'; try { m = settings.get().replay.captureMethod; } catch {} return m === 'wgc' || m === 'dxgi' ? m : (WIN11 ? 'wgc' : 'dxgi'); })();
+if (process.platform === 'win32' && CAPTURE === 'dxgi') app.commandLine.appendSwitch('disable-features', 'AllowWgcScreenCapturer');
+ipcMain.handle('capture:method', () => ({ active: CAPTURE, win11: WIN11, windows: process.platform === 'win32' }));
+ipcMain.handle('app:restart', () => { app.relaunch(); quitting = true; app.quit(); });
 const { probe, compress } = require('./encoder');
 const Plan = require('./plan');
-const settings = require('./settings');
 const replay = require('./replay');
 
 const exe = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';

@@ -34,7 +34,7 @@ function keepOnTop() {
     const live = [card, badge].filter(w => w && !w.isDestroyed() && w.isVisible());
     if (!live.length) { clearInterval(keepTimer); keepTimer = null; return; }
     live.forEach(raise);
-  }, 2000);
+  }, 6000);
 }
 function ready(win) { return new Promise(r => { if (!win.webContents.isLoading()) r(); else win.webContents.once('did-finish-load', r); }); }
 

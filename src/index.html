@@ -756,6 +756,9 @@ body.is-scrolling .clip,body.is-scrolling .h-clip{pointer-events:none}
 .cmitem:hover,.cmitem:focus-visible{background:var(--btnh);outline:none}
 .cmitem:hover svg{color:var(--ink)}
 #galGrid[data-s=s] .clip>.favbtn{width:28px;height:28px;top:6px;right:6px}
+/* ---- 2.0.3 ---- */
+.capm{margin-top:14px;max-width:620px}
+.capm label select{margin-top:6px}
 /* ---- 2.0.1 ---- */
 /* text can't be selected by accident; only where you type */
 body{-webkit-user-select:none;user-select:none}
@@ -903,6 +906,8 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
     <p>Never treat these as games</p><div class="tags" id="neverTags"></div>
    </details></div></section>
  <section class="card csec" id="secWhat"><h2 class="h2tool">What to record<button id="srcRefresh" class="gico sm" data-tip="Refresh the list" aria-label="Refresh the list of screens and windows"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button></h2><div id="sources" class="srcgrid"></div>
+  <div class="capm" id="capBox" hidden><label>Capture method<select id="capMethod"><option value="auto">Automatic</option><option value="wgc">Windows Graphics Capture: smoothest on fast monitors</option><option value="dxgi">Desktop Duplication: no yellow border on Windows 10</option></select></label>
+  <p class="note hint" id="capNote"></p><div class="row" id="capRestartRow" hidden><button class="sm primary" id="capRestart">Restart Rewinder to apply</button></div></div>
   <p class="note hint wide">Games should run in borderless or windowed mode. Exclusive full screen often records as black.</p></section>
  <section class="card csec" id="secLen"><h2>Clip length</h2><div class="chips four" id="lenChips"></div><label class="row">Custom <input type="number" id="lenCustom" min="5" max="600" placeholder="sec" style="width:84px"> <span class="note">5–600 s</span></label></section>
  <section class="card csec" id="secQual"><h2>Quality</h2><div class="qgrid">
