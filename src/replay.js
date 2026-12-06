@@ -329,17 +329,20 @@ async function tailSeconds(dir, name) {
   try { await run(ctx.ffmpeg, ['-v', 'error', '-nostats', '-progress', 'pipe:1', '-i', name, '-map', '0:v:0', '-c', 'copy', '-f', 'null', '-'], null, t => { last = t; }, dir); } catch {}
   return last;
 }
-async function saveClip(fromKey) {
+// want: seconds to save (a Stream Deck key can ask for its own length); otherwise the clip length setting.
+// Returns { path, seconds } or { error }.
+let lastClip = '';
+async function saveClip(fromKey, want) {
   if (!rec || !status.running) {
     if (fromKey) card({ title: 'Replay buffer is off', sub: 'Start it in Rewinder, then press the key again.', bad: true }, 3500);
 
-    emit({ type: 'error', message: 'The replay buffer is off. Start it first.' }); return;
+    emit({ type: 'error', message: 'The replay buffer is off. Start it first.' }); return { error: 'off' };
   }
-  if (status.saving) return;
+  if (status.saving) return { error: 'busy' };
   status.saving = true; push(); emit({ type: 'saving' });
   const label = gameLabel(current);
   if (fromKey) card({ title: 'Saving clip…', sub: label ? 'From ' + label : 'Last ' + settings.get().replay.seconds + ' s', busy: true }, 15000);
-  const dir = rec.dir, seconds = settings.get().replay.seconds, wall0 = rec.wall0, hasMix = rec.audio, cfg = settings.get().replay;
+  const dir = rec.dir, seconds = want > 0 ? Math.min(600, Math.round(want)) : settings.get().replay.seconds, wall0 = rec.wall0, hasMix = rec.audio, cfg = settings.get().replay;
   try {
     const parsed = readList(dir), known = new Set(parsed.map(x => x.name));
     const segs = parsed.map(x => ({ name: x.name, dur: x.end - x.start, start: x.start }));
@@ -375,11 +378,30 @@ async function saveClip(fromKey) {
     }
     emit({ type: 'saved', path: file, seconds: clipLen, sounds, game: label || null, notify: settings.get().replay.notify });
     if (fromKey) card({ title: 'Clip saved', sub: `Last ${Math.round(clipLen)} s${label ? ' of ' + label : ''}`, hint: `${settings.get().replay.hotkey.replace(/\+/g, ' + ')} again for another` }, 3200);
+    lastClip = file;
+    return { path: file, seconds: clipLen };
   } catch (e) {
     emit({ type: 'error', message: e.message || String(e) });
     if (fromKey) card({ title: 'Could not save the clip', sub: String(e.message || e).slice(0, 90), bad: true }, 4500);
+    return { error: e.message || String(e) };
   } finally { status.saving = false; push(); }
 }
+
+// Copy the clip file itself, so it can be pasted into a chat or a folder.
+async function copyClip(f) {
+  if (!inClips(f) || !fs.existsSync(f)) return false;
+  if (process.platform !== 'win32') { clipboard.writeText(f); return true; }
+  try { clipboard.writeBuffer('FileNameW', Buffer.from(path.resolve(f) + '\0', 'ucs2')); } catch {}   // pastes in Explorer at once
+  // and a full file list (what chat apps read). Runs hidden: no window opens.
+  return new Promise(res => {
+    let done = false; const end = ok => { if (!done) { done = true; res(ok); } };
+    try {
+      const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-Command', 'Set-Clipboard -LiteralPath $env:RW_FILE'], { windowsHide: true, env: { ...process.env, RW_FILE: path.resolve(f) } });
+      p.on('exit', () => end(true)); p.on('error', () => end(true));
+    } catch { end(true); }
+    setTimeout(() => end(true), 5000);
+  });
+  }
 
 /* ---------- game detection ---------- */
 const wantsScan = () => settings.get().replay.mode === 'auto' || (!!rec && status.running && settings.get().replay.tracks && apps.supported() && !process.env.REWINDER_FAKE_APPS);
@@ -460,6 +482,20 @@ async function clipMeta(file) {
 const inClips = p => typeof p === 'string' && path.resolve(path.dirname(p)) === path.resolve(settings.clipsDir()) && fs.existsSync(p);
 
 /* ---------- wiring ---------- */
+const caps = () => ({ perApp: apps.supported(), scan: apps.scanSupported(), platform: process.platform });
+// Change settings and apply what needs applying (restart the buffer, keybind, game detection).
+async function applySettings(patch) {
+  const before = settings.get().replay, uiBefore = settings.get().ui;
+  const after = settings.set(patch).replay;
+  if (before.hotkey !== after.hotkey) registerHotkey();
+  if (before.mode !== after.mode) { suppress = 0; if (after.mode !== 'auto') autoStarted = false; }
+  const captureChanged = ['source', 'fps', 'maxHeight', 'mbps', 'system', 'mic', 'micDevice', 'micLabel', 'tracks'].some(k => before[k] !== after[k]) || (autoStarted && before.gameCapture !== after.gameCapture);
+  if (captureChanged && status.running) { const g = autoStarted ? current : null; const was = autoStarted; await stop(); autoStarted = was && !!g; await start(g ? { game: g } : {}); }
+  wantScanner();
+  if (JSON.stringify(uiBefore) !== JSON.stringify(settings.get().ui) && ctx.applyUi) ctx.applyUi();
+  push();
+  return { ...settings.get(), dirResolved: settings.clipsDir(), caps: caps(), status: { ...status } };
+}
 function init(c) {
   ctx = c;
   if (process.env.REWINDER_TEST_CAPTURE) global.__rewinderTest = { saveClip };
@@ -508,20 +544,8 @@ function init(c) {
   ipcMain.handle('replay:start', () => { suppress = 0; return start(current && settings.get().replay.mode === 'auto' ? { game: current } : {}); });
   ipcMain.handle('replay:stop', () => stop(true));
   ipcMain.handle('replay:save', () => saveClip());
-  const caps = () => ({ perApp: apps.supported(), scan: apps.scanSupported(), platform: process.platform });
   ipcMain.handle('settings:get', () => ({ ...settings.get(), dirResolved: settings.clipsDir(), caps: caps() }));
-  ipcMain.handle('settings:set', async (_, patch) => {
-    const before = settings.get().replay, uiBefore = settings.get().ui;
-    const after = settings.set(patch).replay;
-    if (before.hotkey !== after.hotkey) registerHotkey();
-    if (before.mode !== after.mode) { suppress = 0; if (after.mode !== 'auto') autoStarted = false; }
-    const captureChanged = ['source', 'fps', 'maxHeight', 'mbps', 'system', 'mic', 'micDevice', 'micLabel', 'tracks'].some(k => before[k] !== after[k]) || (autoStarted && before.gameCapture !== after.gameCapture);
-    if (captureChanged && status.running) { const g = autoStarted ? current : null; const was = autoStarted; await stop(); autoStarted = was && !!g; await start(g ? { game: g } : {}); }
-    wantScanner();
-    if (JSON.stringify(uiBefore) !== JSON.stringify(settings.get().ui) && ctx.applyUi) ctx.applyUi();
-    push();
-    return { ...settings.get(), dirResolved: settings.clipsDir(), caps: caps(), status: { ...status } };
-  });
+  ipcMain.handle('settings:set', (_, patch) => applySettings(patch));
   ipcMain.handle('sources', async () => {
     const all = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 240, height: 135 }, fetchWindowIcons: false });
     return all.filter(s => !s.thumbnail.isEmpty() || s.id.startsWith('screen:')).slice(0, 24)
@@ -546,20 +570,7 @@ function init(c) {
   });
   // Which .exe a game is, for its icon: remembered from detection, else looked up in the Steam libraries.
   // Copy the clip file itself, so it can be pasted into a chat or a folder.
-  ipcMain.handle('clips:copy', async (_, f) => {
-    if (!inClips(f) || !fs.existsSync(f)) return false;
-    if (process.platform !== 'win32') { clipboard.writeText(f); return true; }
-    try { clipboard.writeBuffer('FileNameW', Buffer.from(path.resolve(f) + '\0', 'ucs2')); } catch {}   // pastes in Explorer at once
-    // and a full file list (what chat apps read). Runs hidden: no window opens.
-    return new Promise(res => {
-      let done = false; const end = ok => { if (!done) { done = true; res(ok); } };
-      try {
-        const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-Command', 'Set-Clipboard -LiteralPath $env:RW_FILE'], { windowsHide: true, env: { ...process.env, RW_FILE: path.resolve(f) } });
-        p.on('exit', () => end(true)); p.on('error', () => end(true));
-      } catch { end(true); }
-      setTimeout(() => end(true), 5000);
-    });
-  });
+  ipcMain.handle('clips:copy', (_, f) => copyClip(f));
   ipcMain.handle('clips:fav', (_, f, on) => { if (!inClips(f)) return false; setInfo(f, { fav: !!on }); return !!on; });
   ipcMain.handle('games:art', async (_, label, exe) => (typeof label === 'string' && label.length < 120 ? gameArt(label, typeof exe === 'string' ? exe : '').catch(() => null) : null));
   ipcMain.handle('games:exe', async (_, label) => (typeof label === 'string' && label.length < 120 ? findExe(label) : ''));
@@ -594,4 +605,20 @@ function init(c) {
   if (settings.get().replay.autostart && settings.get().replay.mode !== 'auto') start();
 }
 
-module.exports = { init, start: () => { suppress = 0; return start(); }, stop: () => stop(true), saveClip, status: () => ({ ...status }), isRunning: () => !!rec && status.running, shutdown: () => { overlay.destroy(); return teardown(); }, unregister: () => globalShortcut.unregisterAll() };
+// newest clip: the one saved last in this session, else the newest file in the clips folder
+function newestClip() {
+  if (lastClip && fs.existsSync(lastClip)) return lastClip;
+  try { const l = listClips(); return l.length ? l[0].path : ''; } catch { return ''; }
+}
+const api = {
+  status: () => ({ running: !!rec && status.running, starting: status.starting, saving: status.saving, buffered: status.buffered || 0, startedAt: status.startedAt || 0, seconds: settings.get().replay.seconds,
+    mic: !!settings.get().replay.mic, game: gameLabel(current) || '', hotkey: settings.get().replay.hotkey, mode: settings.get().replay.mode }),
+  startBuffer: () => { suppress = 0; return start(current && settings.get().replay.mode === 'auto' ? { game: current } : {}); },
+  stopBuffer: () => stop(true),
+  save: seconds => saveClip(true, seconds),
+  newestClip,
+  fav(f) { if (!f || !inClips(f)) return null; const info = readInfo(path.dirname(f))[path.basename(f)] || {}; const on = !info.fav; setInfo(f, { fav: on }); emit({ type: 'clips-changed' }); return on; },
+  copy: f => copyClip(f),
+  async set(patch) { const r = await applySettings(patch); emit({ type: 'settings' }); return r; }
+};
+module.exports = { init, api, start: () => { suppress = 0; return start(); }, stop: () => stop(true), saveClip, status: () => ({ ...status }), isRunning: () => !!rec && status.running, shutdown: () => { overlay.destroy(); return teardown(); }, unregister: () => globalShortcut.unregisterAll() };

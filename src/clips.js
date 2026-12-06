@@ -41,6 +41,9 @@
     if (ev.type === 'saving') toast('Saving clip…', { busy: true, sub: gname ? 'From ' + gname : `Last ${cfg ? cfg.replay.seconds : 30} s`, ms: 20000 });
     else if (ev.type === 'info') toast(ev.title, { sub: ev.message, ms: 7000 });
     else if (ev.type === 'warn') toast('Heads up', { sub: ev.message, bad: true, ms: 9000 });
+    else if (ev.type === 'open-clip') document.dispatchEvent(new CustomEvent('rewinder-edit', { detail: { path: ev.path, name: ev.name } }));
+    else if (ev.type === 'settings') document.dispatchEvent(new CustomEvent('rewinder-cfg-changed'));
+    else if (ev.type === 'clips-changed') { if (page === 'gallery') loadGallery(); }
     else if (ev.type === 'saved') {
       const name = ev.path.split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
       const sub = `Last ${Math.round(ev.seconds)} s${ev.game ? ' of ' + ev.game : ''}${ev.sounds ? ` · ${ev.sounds} sound${ev.sounds > 1 ? 's' : ''}` : ''}` + (!ev.sounds && cfg && cfg.replay.tracks ? '. No separate sounds were heard.' : '');
@@ -464,6 +467,28 @@
 
   /* ---------- start ---------- */
   (async () => { cfg = await api.settingsGet(); st = await api.replayState(); fill(); })();
+
+  /* ---------- Stream Deck ---------- */
+  async function drawDeck(state) {
+    const s = state || (api.deckState ? await api.deckState().catch(() => null) : null); if (!s) return;
+    $('sdOn').checked = !!(cfg && cfg.ui.streamdeck);
+    $('sdState').textContent = !s.app ? 'The Stream Deck app was not found on this PC. Install it from Elgato first, then install the plugin.'
+      : s.plugin ? `Plugin installed${s.running ? ' and connected on this PC.' : '. Turn the switch on to use it.'}`
+      : 'Stream Deck app found. Install the plugin to add Rewinder keys.';
+    $('sdInstall').textContent = s.plugin ? 'Reinstall the plugin' : 'Install the Stream Deck plugin';
+    $('sdInstall').disabled = !s.file;
+  }
+  $('sdOn').onchange = async () => {
+    cfg = await api.settingsSet({ ui: { streamdeck: $('sdOn').checked } });
+    drawDeck(await api.deckEnable($('sdOn').checked));
+  };
+  $('sdInstall').onclick = async () => {
+    const r = await api.deckInstall();
+    if (r && r.error) toast('Could not open the plugin', { sub: r.error, bad: true });
+    else { toast('Opening the plugin in Stream Deck', { sub: 'Click Install in the Stream Deck app.' }); setTimeout(drawDeck, 6000); }
+  };
+  document.addEventListener('rewinder-page', e => { if (e.detail === 'clip') drawDeck(); });
+  setTimeout(drawDeck, 800);
   setTimeout(() => { if (page === 'home') show('home'); }, 0);
   api.version().then(v => { $('appVer').textContent = 'v' + v; $('appVer').title = 'Rewinder v' + v; }).catch(() => {});
   $('miniBtn').onclick = () => api.setMini(true);

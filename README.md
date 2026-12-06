@@ -17,6 +17,16 @@ Everything runs on your PC: nothing is uploaded.
 - **In-game card** when a clip is saved, an optional REC badge, and a small always-on-top mini window.
 - **Light and dark themes** and automatic updates from this page.
 
+## Stream Deck
+
+Rewinder comes with a Stream Deck plugin. In Rewinder open **Settings → Stream Deck** and click
+**Install the Stream Deck plugin** (or double-click `Rewinder.streamDeckPlugin` from the release page).
+
+Keys: **Save Clip** (pick any length per key), **Replay Buffer** (shows how much is ready), **Microphone**,
+**Clip Length** (a key, or a dial on Stream Deck +), **Favourite / Copy / Edit Last Clip** and **Open Rewinder**.
+The plugin talks to Rewinder on your PC only (`127.0.0.1`) using a private key stored in
+`%LOCALAPPDATA%\Rewinder\streamdeck.json`. You can switch it off in the same settings page.
+
 ## Download
 
 1. Go to [Releases](https://github.com/MrNotFine/Rewinder/releases/latest) and download **Rewinder-win64.zip**.
@@ -33,6 +43,7 @@ Requires Node.js 18 or newer.
 ```
 npm install
 npm start            # run from source
+npm run plugin       # rebuild the Stream Deck plugin (src/streamdeck/Rewinder.streamDeckPlugin)
 npm run package      # Windows build in dist/ (put ffmpeg.exe in bin/ first, see bin/README.md)
 ```
 

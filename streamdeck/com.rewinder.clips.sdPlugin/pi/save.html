@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Save Clip</title>
+<style>
+body{margin:0;padding:10px 12px;font:13px "Segoe UI",system-ui,sans-serif;color:#d8d8dc;background:#2d2d2d}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+select{flex:1;max-width:190px;background:#3d3d3d;color:#eee;border:1px solid #555;border-radius:4px;padding:4px 6px;font:inherit}
+p{color:#9a9aa2;margin:8px 0 0;line-height:1.4}
+</style></head>
+<body>
+<label>Length<select id="sec">
+  <option value="0">Rewinder's clip length</option>
+  <option value="15">Last 15 seconds</option><option value="30">Last 30 seconds</option><option value="60">Last 1 minute</option>
+  <option value="120">Last 2 minutes</option><option value="300">Last 5 minutes</option><option value="600">Last 10 minutes</option>
+</select></label>
+<p>A length longer than Rewinder's clip length saves as much as the replay buffer holds.</p>
+<script>
+let ws = null, ctx = '';
+function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+  ctx = uuid;
+  let settings = {};
+  try { settings = JSON.parse(actionInfo).payload.settings || {}; } catch (e) {}
+  const sel = document.getElementById('sec');
+  sel.value = String(settings.seconds || 0);
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => ws.send(JSON.stringify({ event: registerEvent, uuid }));
+  sel.onchange = () => { settings.seconds = Number(sel.value); ws.send(JSON.stringify({ event: 'setSettings', context: ctx, payload: settings })); };
+}
+</script>
+</body></html>

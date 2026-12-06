@@ -7,6 +7,7 @@ higher than the one installed, it offers to install it.
 2. On Windows, with `bin/ffmpeg.exe` in place, run `npm run package`. This makes, in `dist/`:
    - `Rewinder-win64.zip` – the full app, for new users
    - `Rewinder-update.zip` and `Rewinder-update.zip.sha256` – what the app downloads to update itself
+   - `src/streamdeck/Rewinder.streamDeckPlugin` – the Stream Deck plugin (attach it too, for people who want to install it by hand)
 3. On GitHub: **Releases → Draft a new release**
    - Tag: `v2.0.1` (a `v` followed by the same version as `package.json`)
    - Title: `Rewinder 2.0.1`, and a few lines about what changed

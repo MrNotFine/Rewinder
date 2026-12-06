@@ -246,12 +246,16 @@ else {
     create(process.argv.includes('--hidden') && !!tray && settings.get().ui.launch);
     screen.on('display-metrics-changed', applyUi);
     replay.init({ ffmpeg, getWin: () => win, showWindow, send, applyUi });
+    const deck = require('./streamdeck');   // local API for the Stream Deck plugin
+    deck.init({ replay: replay.api, showWindow, send });
+    if (settings.get().ui.streamdeck) deck.start();
     require('./updater').init({
       send,
       beforeInstall: async () => { try { replay.unregister(); await replay.shutdown(); } catch {} },
       quitNow: () => { quitting = true; cancel(); app.exit(0); }
     });
   });
+  app.on('will-quit', () => { try { require('./streamdeck').stop(); } catch {} });
   app.on('before-quit', e => {
     quitting = true; cancel();
     if (replay.isRunning()) { e.preventDefault(); replay.unregister(); replay.shutdown().finally(() => app.exit(0)); }

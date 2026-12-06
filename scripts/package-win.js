@@ -20,7 +20,7 @@ const path = require('path');
     name: 'Rewinder', executableName: 'Rewinder', appVersion: pkg.version, asar: false,
     icon: path.join(root, 'src', 'assets', 'icon.ico'),
     extraResource: [path.join(root, 'bin')],
-    ignore: [/^\/dist($|\/)/, /^\/bin($|\/)/, /^\/scripts($|\/)/, /^\/\.git/, /^\/e2e.*\.js$/, /^\/README\.md$/, /^\/RELEASING\.md$/],
+    ignore: [/^\/streamdeck($|\/)/, /^\/dist($|\/)/, /^\/bin($|\/)/, /^\/scripts($|\/)/, /^\/\.git/, /^\/e2e.*\.js$/, /^\/README\.md$/, /^\/RELEASING\.md$/],
     win32metadata: { ProductName: 'Rewinder', FileDescription: 'Rewinder', CompanyName: pkg.author || 'Rewinder', OriginalFilename: 'Rewinder.exe' }
   });
   console.log('Built', out);

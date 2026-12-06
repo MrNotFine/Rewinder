@@ -5,3 +5,4 @@ bin/ffmpeg
 *.log
 .DS_Store
 Thumbs.db
+!streamdeck/com.rewinder.clips.sdPlugin/node_modules/

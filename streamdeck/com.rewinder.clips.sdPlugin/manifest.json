@@ -1,0 +1,181 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Rewinder",
+  "Description": "Save game clips and control the replay buffer in Rewinder.",
+  "Author": "MrNotFine",
+  "URL": "https://github.com/MrNotFine/Rewinder",
+  "Version": "2.0.2.0",
+  "UUID": "com.rewinder.clips",
+  "SDKVersion": 2,
+  "CodePath": "plugin.js",
+  "Nodejs": {
+    "Version": "20"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "Icon": "imgs/plugin",
+  "Category": "Rewinder",
+  "CategoryIcon": "imgs/category",
+  "Actions": [
+    {
+      "UUID": "com.rewinder.clips.save",
+      "Name": "Save Clip",
+      "Tooltip": "Save the last moments from the replay buffer. Pick the length in the key settings.",
+      "Icon": "imgs/action-save",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-save",
+          "ShowTitle": false
+        }
+      ],
+      "PropertyInspectorPath": "pi/save.html"
+    },
+    {
+      "UUID": "com.rewinder.clips.buffer",
+      "Name": "Replay Buffer",
+      "Tooltip": "Start or stop the replay buffer. The key shows how much is ready.",
+      "Icon": "imgs/action-buffer",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-buffer",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.rewinder.clips.mic",
+      "Name": "Microphone",
+      "Tooltip": "Turn your microphone in clips on or off.",
+      "Icon": "imgs/action-mic",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-mic",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.rewinder.clips.length",
+      "Name": "Clip Length",
+      "Tooltip": "Change how long clips are. Press to step through lengths, or turn the dial on a Stream Deck +.",
+      "Icon": "imgs/action-length",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-length",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "$A1",
+        "TriggerDescription": {
+          "Rotate": "Change the clip length",
+          "Push": "Next length"
+        }
+      }
+    },
+    {
+      "UUID": "com.rewinder.clips.fav",
+      "Name": "Favourite Last Clip",
+      "Tooltip": "Star (or unstar) the newest clip.",
+      "Icon": "imgs/action-fav",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-fav",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.rewinder.clips.copy",
+      "Name": "Copy Last Clip",
+      "Tooltip": "Copy the newest clip, ready to paste into a chat or a folder.",
+      "Icon": "imgs/action-copy",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-copy",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.rewinder.clips.edit",
+      "Name": "Edit Last Clip",
+      "Tooltip": "Open the newest clip in Rewinder's editor.",
+      "Icon": "imgs/action-edit",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-edit",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.rewinder.clips.open",
+      "Name": "Open Rewinder",
+      "Tooltip": "Bring the Rewinder window to the front.",
+      "Icon": "imgs/action-open",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key-open",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

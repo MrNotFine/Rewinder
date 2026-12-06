@@ -367,7 +367,7 @@
   async function loadClips() { try { clips = await api.clips(); } catch { clips = []; } }
   async function refresh() { cfg = await api.settingsGet(); await loadClips(); render(); }
   api.onReplayState(s => { const before = !!(st.game && st.game.label) + '|' + (st.game && st.game.label) + '|' + st.running; st = s; const after = !!(st.game && st.game.label) + '|' + (st.game && st.game.label) + '|' + st.running; if (before !== after && onGames() && !mini) render(); else updaters.forEach(f => { try { f(); } catch {} }); });
-  api.onReplayEvent(async ev => { if (ev.type === 'saved' || ev.type === 'deleted') { await loadClips(); if (isVisible()) render(); } });
+  api.onReplayEvent(async ev => { if (ev.type === 'saved' || ev.type === 'deleted' || ev.type === 'clips-changed') { await loadClips(); if (isVisible()) render(); } });
   api.onMini(m => { mini = !!m; document.body.classList.toggle('mini', mini); if (mini) nav('home'); render(); });
   // A microphone plugged in or out: refresh the microphone tile (unless a list is open).
   navigator.mediaDevices && navigator.mediaDevices.addEventListener('devicechange', () => { if (isVisible() && !mini && document.getElementById('ddmenu').hidden) render(); });

@@ -880,7 +880,7 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
  <div class="hero-act"><button class="primary" id="bufToggle">Start replay buffer</button><button id="saveNow" disabled>Save clip now</button></div>
  <div class="hero-key"><span class="lbl">Clip keybind</span><button id="keyChange" class="keybtn" aria-label="Clip keybind. Click to change."><span id="keyShow"></span><span class="kc-edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span></button><button id="keyReset" class="sm">Reset</button></div>
  <div class="hero-foot"><div class="bar"><i id="bufBar"></i></div><p class="note err" id="bufErr" hidden></p><p class="note" id="keyNote"></p></div></section>
-<div class="cset"><nav class="ctabs" aria-label="Settings sections"><button data-sec="secLayout">General</button><button data-sec="secMode">Recording mode</button><button data-sec="secWhat">What to record</button><button data-sec="secLen">Clip length</button><button data-sec="secQual">Quality</button><button data-sec="secSound">Sound</button><button data-sec="secSave">Saving & startup</button></nav>
+<div class="cset"><nav class="ctabs" aria-label="Settings sections"><button data-sec="secLayout">General</button><button data-sec="secMode">Recording mode</button><button data-sec="secWhat">What to record</button><button data-sec="secLen">Clip length</button><button data-sec="secQual">Quality</button><button data-sec="secSound">Sound</button><button data-sec="secSave">Saving & startup</button><button data-sec="secDeck">Stream Deck</button></nav>
 <div class="cpanel" id="cpanel">
  <section class="card csec" id="secLayout"><h2>General</h2>
   <h3 class="laysub">Appearance</h3>
@@ -925,6 +925,16 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
   <label class="sw"><span>Play a sound when I clip with the keybind <button class="sm" type="button" style="margin-left:8px">Preview</button></span><input type="checkbox" id="bSound"></label>
   <label class="sw">Keep recording in the tray when the window closes<input type="checkbox" id="bTray"></label>
   <p class="note hint">Starting with Windows lets games be detected without opening Rewinder yourself.</p></div></div></section>
+ <section class="card csec" id="secDeck"><h2>Stream Deck</h2><div class="two"><div class="sub">
+  <h3>Control Rewinder from a Stream Deck</h3>
+  <label class="sw">Let the Stream Deck plugin control Rewinder<input type="checkbox" id="sdOn"></label>
+  <p class="note" id="sdState">Checking…</p>
+  <div class="row" style="margin-top:8px"><button id="sdInstall">Install the Stream Deck plugin</button></div>
+  <p class="note hint">Keys: save a clip (any length), replay buffer on/off, microphone on/off, clip length (a key or a Stream Deck + dial), favourite, copy or edit the last clip, and open Rewinder. The keys show what Rewinder is doing.</p>
+ </div><div class="sub">
+  <h3>How it connects</h3>
+  <p class="note hint">The plugin talks to Rewinder on this PC only (127.0.0.1) with a private key that Rewinder keeps in your user folder. Nothing goes over the network. Turning this off stops it at once.</p>
+ </div></div></section>
 </div></div></div>
 <div class="page wrap" id="page-gallery" hidden>
 <div class="chead galhead"><h1>Clip gallery</h1><p class="sub" id="galSub"></p><label class="galsearch"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="galSearch" type="search" placeholder="Search clips or games" aria-label="Search clips by name or game" autocomplete="off" spellcheck="false"></label></div>
