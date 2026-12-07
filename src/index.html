@@ -806,6 +806,37 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
 .fx-lite #toast,.fx-lite .ddmenu,.fx-lite .updcard,.fx-lite .modal .mbox{background:var(--card)!important}
 .fx-lite .modal{background:rgba(7,7,8,.62)}
 .fx-lite #toast,.fx-lite .ddmenu,.fx-lite .updcard,.fx-lite .modal .mbox{border-color:color-mix(in srgb,#fff 14%,var(--line))}
+/* ---- 2.0.7 ---- */
+/* Games page filter chips: text centred */
+.h-fchip{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding-top:0;padding-bottom:0}
+/* Save clip on the dark theme: a raised dark-gray button with a red capture icon, not a bright slab */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .h-big.primary{background:#2a2a2d;border-color:#505055;color:var(--ink);box-shadow:var(--sh1),inset 0 1px 0 rgba(255,255,255,.06)}
+ :root:not([data-theme=light]) .h-big.primary:not(:disabled):hover{background:#333337;border-color:#5c5c62;color:var(--ink)}
+ :root:not([data-theme=light]) .h-big.primary svg{color:#ff6b6b}
+ :root:not([data-theme=light]) .h-big.primary:disabled svg{color:inherit}}
+:root[data-theme=dark] .h-big.primary{background:#2a2a2d;border-color:#505055;color:var(--ink);box-shadow:var(--sh1),inset 0 1px 0 rgba(255,255,255,.06)}
+:root[data-theme=dark] .h-big.primary:not(:disabled):hover{background:#333337;border-color:#5c5c62;color:var(--ink)}
+:root[data-theme=dark] .h-big.primary svg{color:#ff6b6b}
+:root[data-theme=dark] .h-big.primary:disabled svg{color:inherit}
+/* Edit clip: one trim bar with a start and an end handle */
+#page-edit .trimhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+#page-edit .trimhead h2{margin:0}
+#page-edit .trimvals{display:flex;gap:18px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+#page-edit .trimvals b{color:var(--ink)}
+#page-edit .tlen{color:var(--mut)}
+.dual{position:relative;height:30px;touch-action:none;cursor:pointer}
+.dual .dtrack{position:absolute;left:9px;right:9px;top:50%;height:6px;margin-top:-3px;border-radius:99px;background:var(--soft)}
+.dual .dtrack i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--acc)}
+.dual input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none;outline:none}
+.dual input[type=range]::-webkit-slider-runnable-track{background:none;border:0;height:30px}
+.dual input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:18px;height:22px;margin-top:4px;border-radius:6px;background:var(--acc);border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:ew-resize;transition:transform .12s var(--ease)}
+.dual input[type=range]:hover::-webkit-slider-thumb,.dual input[type=range]:active::-webkit-slider-thumb{transform:scaleY(1.12)}
+.dual input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--acc);outline-offset:2px}
+.dual input.top{z-index:2}
+/* Sound rows: speaker icon toggle */
+.trk .mt{display:inline-grid;place-items:center;width:34px;height:30px;padding:0;flex:none}
+.trk .mt svg{width:18px;height:18px}
+.trk .ctl .mt[aria-pressed=true],.trk .ctl .mt[aria-pressed=true]:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 14%,var(--btn));color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--bline))}
 /* ---- 1.5.0: layouts for smaller windows (kept last so nothing overrides them) ---- */
 @media(max-width:1250px){
  #page-clip .hero{grid-template-columns:minmax(0,1fr) auto}
@@ -957,9 +988,8 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
 <div class="edmain"><div class="edleft">
  <section class="card edplayer"><div class="edvid"><video id="edVideo" playsinline muted></video></div>
   <div class="edbar"><button id="edPlay" class="primary">Play</button><input type="range" id="edSeek" min="0" max="1000" value="0" aria-label="Position"><span class="tm" id="edTime">0:00 / 0:00</span><button id="edFull" class="sm" aria-label="Full screen">⛶</button></div></section>
- <section class="card edtrim"><h2>Trim</h2><div class="trimrow">
-  <label>Start <b id="edSOut"></b><input type="range" id="edS" min="0" step="0.1" value="0"></label>
-  <label>End <b id="edEOut"></b><input type="range" id="edE" min="0" step="0.1" value="1"></label></div></section>
+ <section class="card edtrim"><div class="trimhead"><h2>Trim</h2><span class="trimvals"><span>Start <b id="edSOut"></b></span><span class="tlen" id="edLen"></span><span>End <b id="edEOut"></b></span></span></div>
+  <div class="dual" id="edDual"><div class="dtrack"><i id="edFill"></i></div><input type="range" id="edS" min="0" step="0.1" value="0" aria-label="Trim start"><input type="range" id="edE" min="0" step="0.1" value="1" aria-label="Trim end"></div></section>
 </div><div class="edright">
  <section class="card sounds"><h2>Sounds</h2><div id="edTracks"></div><p class="note" id="edNote"></p></section>
  <section class="card" id="edTimingCard"><h2>Sound timing</h2><label>Move all sounds <b id="edNudgeOut">0 ms</b><input type="range" id="edNudge" min="-500" max="500" step="10" value="0"></label>

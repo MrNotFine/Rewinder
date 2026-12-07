@@ -55,21 +55,47 @@
 
   /* ---------- trim ---------- */
   function drawTrim() {
-    const { start, end } = range();
+    const { start, end } = range(), max = +$('edE').max || 1;
     $('edSOut').textContent = fmt(start); $('edEOut').textContent = fmt(end);
+    $('edLen').textContent = fmt(end - start);
+    // the thumbs are 18 px wide, so the fill runs between their centres
+    const f = $('edFill'); f.style.left = (start / max * 100) + '%'; f.style.width = ((end - start) / max * 100) + '%';
   }
+  // One bar, two handles. The handle nearest the pointer is put on top, so either can be grabbed even when they
+  // touch; pressing the bar itself moves the nearest handle there and keeps dragging it.
+  (() => {
+    const dual = $('edDual'), S = $('edS'), E = $('edE');
+    const at = x => { const r = dual.getBoundingClientRect(), max = +E.max || 1; return Math.max(0, Math.min(max, (x - r.left - 9) / Math.max(1, r.width - 18) * max)); };
+    const nearest = x => { const v = at(x); return Math.abs(v - +S.value) <= Math.abs(v - +E.value) && !(v > +E.value) ? S : E; };
+    dual.addEventListener('pointermove', e => { if (e.buttons) return; const n = nearest(e.clientX); S.classList.toggle('top', n === S); E.classList.toggle('top', n === E); });
+    dual.addEventListener('pointerdown', e => {
+      if (e.target !== dual && !e.target.classList.contains('dtrack') && e.target.id !== 'edFill') return;
+      e.preventDefault();
+      const n = nearest(e.clientX);
+      const go = x => { n.value = at(x).toFixed(1); n.dispatchEvent(new Event('input', { bubbles: true })); };
+      go(e.clientX); n.focus();
+      dual.setPointerCapture(e.pointerId);
+      const mv = ev => go(ev.clientX);
+      const up = () => { dual.removeEventListener('pointermove', mv); dual.removeEventListener('pointerup', up); dual.removeEventListener('pointercancel', up); };
+      dual.addEventListener('pointermove', mv); dual.addEventListener('pointerup', up); dual.addEventListener('pointercancel', up);
+    });
+  })();
   $('edS').oninput = () => { if (+$('edS').value > +$('edE').value - 0.5) $('edS').value = Math.max(0, +$('edE').value - 0.5); drawTrim(); video.currentTime = +$('edS').value; };
   $('edE').oninput = () => { if (+$('edE').value < +$('edS').value + 0.5) $('edE').value = Math.min(dur, +$('edS').value + 0.5); drawTrim(); video.currentTime = Math.max(+$('edS').value, +$('edE').value - 1); };
   $('edNudge').oninput = () => { nudge = +$('edNudge').value; $('edNudgeOut').textContent = (nudge > 0 ? '+' : '') + nudge + ' ms'; if (playing) startSources(video.currentTime); };
 
   /* ---------- sounds ---------- */
+  const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/>';
+  const SPK_ON = SPK + '<path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  const SPK_OFF = SPK + '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function row(label, sub, onGain) {
     const el = document.createElement('div'); el.className = 'trk';
-    el.innerHTML = '<div class="top"><span class="nm"></span><span class="pc">100%</span></div><div class="ctl"><input type="range" min="0" max="200" step="5" value="100"><button class="sm mt" aria-pressed="false">Mute</button></div><div class="meter"><i></i></div>';
+    el.innerHTML = '<div class="top"><span class="nm"></span><span class="pc">100%</span></div><div class="ctl"><input type="range" min="0" max="200" step="5" value="100"><button class="sm mt" aria-pressed="false"></button></div><div class="meter"><i></i></div>';
     el.querySelector('.nm').textContent = label; el.querySelector('.nm').title = sub || label;
     const sl = el.querySelector('input'), pc = el.querySelector('.pc'), mt = el.querySelector('.mt');
     let before = 100;
-    const set = v => { sl.value = v; pc.textContent = v + '%'; mt.setAttribute('aria-pressed', String(+v === 0)); mt.textContent = +v === 0 ? 'Unmute' : 'Mute'; sl.setAttribute('aria-label', label + ' volume'); onGain(v / 100); };
+    mt.innerHTML = SPK_ON; mt.setAttribute('aria-label', 'Mute ' + label); mt.dataset.ttl = 'Mute';
+    const set = v => { sl.value = v; pc.textContent = v + '%'; mt.setAttribute('aria-pressed', String(+v === 0)); mt.innerHTML = +v === 0 ? SPK_OFF : SPK_ON; mt.setAttribute('aria-label', (+v === 0 ? 'Unmute ' : 'Mute ') + label); mt.dataset.ttl = +v === 0 ? 'Unmute' : 'Mute'; sl.setAttribute('aria-label', label + ' volume'); onGain(v / 100); };
     sl.oninput = () => { if (+sl.value) before = +sl.value; set(+sl.value); };
     mt.onclick = () => set(+sl.value === 0 ? (before || 100) : 0);
     el.querySelector('input').setAttribute('aria-label', label + ' volume');
