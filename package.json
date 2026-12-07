@@ -1,6 +1,6 @@
 {
   "name": "rewinder",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Instant replay clips for games, and a video compressor",
   "main": "src/main.js",
   "scripts": {

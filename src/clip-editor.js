@@ -31,7 +31,32 @@
   video.onseeked = () => { if (playing) startSources(video.currentTime); drawTime(); };
   $('edPlay').onclick = () => (video.paused ? play() : pause());
   video.onclick = () => (video.paused ? play() : pause());
-  $('edFull').onclick = () => { const box = video.parentElement; if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen().catch(() => {}); };
+  // Full screen takes the whole player (video + play button + seek bar + time). The bar floats over the bottom
+  // of the picture and fades out after a moment without mouse movement; moving the mouse brings it back.
+  const player = video.closest('.edplayer');
+  const toggleFull = () => { if (document.fullscreenElement) document.exitFullscreen(); else player.requestFullscreen().catch(() => {}); };
+  $('edFull').onclick = toggleFull;
+  video.ondblclick = toggleFull;
+  let idleT = 0;
+  const wake = () => {
+    player.classList.remove('idle'); clearTimeout(idleT);
+    if (document.fullscreenElement === player) idleT = setTimeout(() => { if (!player.querySelector('.edbar:hover') && !dragging) player.classList.add('idle'); }, 2500);
+  };
+  player.addEventListener('pointermove', wake); player.addEventListener('pointerdown', wake);
+  document.addEventListener('fullscreenchange', () => {
+    const on = document.fullscreenElement === player;
+    $('edFull').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); $('edFull').dataset.ttl = on ? 'Exit full screen' : 'Full screen';
+    if (on) wake(); else { clearTimeout(idleT); player.classList.remove('idle'); }
+  });
+  // Keys while full screen: Space plays/pauses, arrows skip 5 s, F or Esc leaves full screen.
+  document.addEventListener('keydown', e => {
+    if (document.fullscreenElement !== player || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); video.paused ? play() : pause(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (e.target === $('edSeek')) return; e.preventDefault(); video.currentTime = Math.max(0, Math.min(dur, video.currentTime + (e.key === 'ArrowLeft' ? -5 : 5))); drawTime(); }
+    else if (e.key === 'f' || e.key === 'F' || e.key === 'Escape') { e.preventDefault(); document.exitFullscreen().catch(() => {}); return; }
+    else return;
+    wake();
+  });
   // While the seek bar is being dragged it follows the mouse; afterwards it follows the video again.
   let dragging = false;
   $('edSeek').addEventListener('pointerdown', () => { dragging = true; });
