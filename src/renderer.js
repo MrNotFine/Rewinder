@@ -42,6 +42,7 @@ const NOTES = {
   mp4: 'The safe choice. Plays on almost anything.',
   hevc: 'Looks better at small sizes, but older players and some chat apps cannot play H.265.',
   webm: 'Plays in browsers, Discord and most modern players.',
+  gif: 'An animated picture with no sound. Plays anywhere images do; best for short moments of a few seconds.',
   mp3: 'Saves only the sound.'
 };
 
@@ -79,14 +80,16 @@ function range() {
   return [a, z];
 }
 const fmtNow = () => $('fmt').value;
-const useMute = i => $('mute').checked && (i.info.hasVideo && fmtNow() !== 'mp3');
+const useMute = i => fmtNow() === 'gif' || ($('mute').checked && (i.info.hasVideo && fmtNow() !== 'mp3'));
 function planFor(it) {
   const i = it.info, [a, z] = single() ? range() : [0, i.dur], len = Math.max(z - a, 0.1);
   const p = P.plan({
     format: fmtNow(), targetMB: target, length: len, hasVideo: i.hasVideo, hasAudio: i.audioTracks > 0 && !useMute(it),
-    sourceKbps: i.bytes * 8 / 1000 / i.dur, maxShort: +$('maxres').value
+    sourceKbps: i.bytes * 8 / 1000 / i.dur, maxShort: +$('maxres').value, sourceWidth: Math.max(i.width || 0, i.height || 0)
   });
-  return { p, len, size: i.bytes / 1e6 * len / i.dur };
+  // A GIF's size has nothing to do with the source file's size: estimate it from picture size x frame rate.
+  const size = p.gif ? P.gifBytes(Math.min(640, Math.max(i.width || 0, i.height || 0) || 640), 15, len) / 1e6 : i.bytes / 1e6 * len / i.dur;
+  return { p, len, size };
 }
 // Changing any setting invalidates earlier results so "Run again" works as expected.
 function settingsChanged() {
@@ -160,10 +163,11 @@ function refresh() {
   const anyVideo = items.some(i => i.info.hasVideo);
   $('fmt').disabled = busy || allAudio;
   $('fmtNote').textContent = allAudio ? 'Audio files are always saved as MP3.' : NOTES[fmtNow()];
-  $('rowMute').hidden = !anyVideo || fmtNow() === 'mp3';
-  $('rowFps').hidden = !anyVideo || fmtNow() === 'mp3';
+  const gif = fmtNow() === 'gif';
+  $('rowMute').hidden = !anyVideo || fmtNow() === 'mp3' || gif;
+  $('rowFps').hidden = !anyVideo || fmtNow() === 'mp3' || gif;
   $('rowRes').hidden = (has && !anyVideo) || fmtNow() === 'mp3';
-  $('rowMix').hidden = !items.some(i => i.info.audioTracks > 1);
+  $('rowMix').hidden = !items.some(i => i.info.audioTracks > 1) || gif;
   $('rowTone').hidden = !items.some(i => i.info.hdr) || fmtNow() === 'mp3';
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === target && !$('custom').value));
   const valid = target >= 1 && target <= 4000;
@@ -177,7 +181,7 @@ function refresh() {
     : !waiting ? 'Run again'
     : items.length > 1 ? `Fit ${waiting} file${waiting > 1 ? 's' : ''} under ${target} MB` : `Fit it under ${target} MB`;
   if (!has) { $('fit').style.width = 0; $('fitText').textContent = skipNote || 'Add files to see how they fit.'; return; }
-  if (one) { const [a, z] = range(); $('sOut').textContent = t(a); $('eOut').textContent = t(z); }
+  if (one) { const [a, z] = range(); $('sOut').textContent = t(a); $('eOut').textContent = t(z); $('tLen').textContent = t(z - a); if (dualC) dualC.draw(); }
   if (!valid) { $('fitText').textContent = 'Custom size must be from 1 to 4000 MB.'; $('fit').style.width = 0; return; }
   const sizes = plans.map(x => x.size), big = Math.max(...sizes), sum = sizes.reduce((a, b) => a + b, 0);
   $('fit').style.width = Math.min(100, target / big * 100) + '%';
@@ -190,10 +194,12 @@ function refresh() {
   const [q, c] = P.quality(worst.p);
   const everyFits = plans.every(x => x.size <= target);
   $('q').textContent = everyFits ? 'Close to original' : q; $('q').style.color = `var(--${everyFits ? 'good' : c})`;
-  $('brL').textContent = worst.p.audioOnly ? 'Audio bitrate' : 'Video bitrate';
+  $('brL').textContent = worst.p.gif ? 'Frame rate' : worst.p.audioOnly ? 'Audio bitrate' : 'Video bitrate';
   const kbps = worst.p.audioOnly ? worst.p.audio : worst.p.video;
-  $('br').textContent = !worst.p.ok ? 'Too long for this size' : kbps.toLocaleString('en') + ' kbps';
+  $('br').textContent = !worst.p.ok ? 'Too long for this size' : worst.p.gif ? worst.p.fps + ' fps' : kbps.toLocaleString('en') + ' kbps';
+  if (worst.p.gif) { $('q').textContent = q; $('q').style.color = `var(--${c})`; }
   const vids = items.filter(i => i.info.hasVideo);
+  document.querySelector('#rowResStat').firstChild.textContent = fmtNow() === 'gif' ? 'GIF size' : 'Suggested resolution';
   $('rowResStat').hidden = !vids.length || fmtNow() === 'mp3';
   if (vids.length) {
     const res = Math.min(...items.filter(i => i.info.hasVideo).map(i => {
@@ -201,6 +207,7 @@ function refresh() {
       return short ? (p.shortSide ? Math.min(p.shortSide, short) : short) : (p.shortSide || 0);
     }));
     $('res').textContent = res ? res + 'p' : 'Original';
+    if (worst.p.gif) { const w = Math.min(...vids.map(i => { const g = planFor(i).p; return Math.min(g.width, Math.max(i.info.width || 0, i.info.height || 0) || g.width); })); $('res').textContent = w + ' px wide'; }
   }
 }
 
@@ -271,6 +278,7 @@ const doneSnd = new Audio('assets/done-sound.wav'); doneSnd.preload = 'auto'; do
 function beep() { try { doneSnd.currentTime = 0; doneSnd.play().catch(() => {}); } catch {} }
 
 /* ---------- controls ---------- */
+var dualC = window.rewinderDual($('tDual'), $('s'), $('e'), $('tFill'));
 $('s').oninput = () => { if (+$('s').value > +$('e').value - 1) $('s').value = Math.max(0, $('e').value - 1); seek('s'); settingsChanged(); };
 $('e').oninput = () => { if (+$('e').value < +$('s').value + 1) $('e').value = +$('s').value + 1; seek('e'); settingsChanged(); };
 function seek(i) { const v = document.querySelector('#preview video, #preview audio'); if (v) v.currentTime = +$(i).value; }
@@ -303,8 +311,17 @@ function setDir(d) {
   outDir = d; $('dir').textContent = d || 'Same folder as the original'; $('dirReset').hidden = !d;
   try { d ? localStorage.setItem('dir', d) : localStorage.removeItem('dir'); } catch {}
 }
-$('theme').onclick = () => {
-  const r = document.documentElement, d = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  r.dataset.theme = d ? 'light' : 'dark';
-};
+$('theme').onclick = () => window.rewinderTheme.toggle();
+// Settings → Theme: one swatch button per theme; picking one applies it at once and is remembered.
+(() => {
+  const box = $('themeList'), T = window.rewinderTheme;
+  for (const [id, label, , [a, b, c]] of T.list) {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.dataset.tid = id;
+    const sw = document.createElement('i'); sw.style.cssText = `--a:${a};--b:${b};--c:${c}`;
+    btn.append(sw, document.createTextNode(label)); btn.onclick = () => T.set(id); box.append(btn);
+  }
+  const mark = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tid === T.get())));
+  document.addEventListener('rewinder-theme', mark); mark();
+})();
 restore(); refresh();
+document.querySelectorAll('.qinfo').forEach(q => q.addEventListener('click', e => e.preventDefault())); // the info dot sits inside the switch's label

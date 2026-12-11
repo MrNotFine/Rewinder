@@ -82,7 +82,7 @@ async function compress(ffmpeg, o, job, onProgress) {
   const p = Plan.plan({
     format: o.format, targetMB: o.targetMB, length, hasVideo: info.hasVideo,
     hasAudio: info.audioTracks > 0 && !o.mute,
-    sourceKbps: info.bytes * 8 / 1000 / info.dur, maxShort: o.maxShort || 0
+    sourceKbps: info.bytes * 8 / 1000 / info.dur, maxShort: o.maxShort || 0, sourceWidth: Math.max(info.width || 0, info.height || 0)
   });
   if (p.audioOnly && !info.audioTracks) throw new Error('This file has no audio to save as MP3.');
   if (!p.ok) throw new Error('This clip is too long for that size. Trim it or pick a larger size.');
@@ -150,6 +150,36 @@ async function compress(ffmpeg, o, job, onProgress) {
         percent: Math.min(99, ((pass - 1) + Math.min(1, t / length)) * 50), text: `${tag}Pass ${pass} of 2`
       }), tmp);
       if (r.code !== 0) throw new Error('FFmpeg could not convert this video.\n' + r.log.trim().split('\n').slice(-4).join('\n'));
+    }
+  }
+
+  // GIF: one pass with its own colour palette (palettegen/paletteuse). If the file comes out too big, shrink the
+  // picture (and later the frame rate) by the measured overshoot and try again.
+  if (p.gif) {
+    try {
+      let width = p.width, fps = p.fps;
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        const scale = `scale='if(gte(iw,ih),min(${width},iw),-2)':'if(gte(iw,ih),-2,min(${width},ih))':flags=lanczos`;
+        const pre = [`fps=${fps}`, scale]; if (info.hdr && o.tonemap) pre.push(TONEMAP);
+        const dither = q ? 'dither=sierra2_4a' : 'dither=bayer:bayer_scale=4';
+        const graph = `[0:V:0]${pre.join(',')},split[a][b];[a]palettegen=max_colors=${q ? 256 : 192}:stats_mode=diff[p];[b][p]paletteuse=${dither}:diff_mode=rectangle`;
+        const args = [...prog, ...input, '-filter_complex', graph, '-an', '-loop', '0', partial];
+        const tag = attempt > 1 ? 'Tightening size · ' : '';
+        const r = await run(ffmpeg, args, job, t => onProgress({ percent: Math.min(99, t / length * 100), text: tag + 'Making GIF' }), tmp);
+        if (r.code !== 0) throw new Error('FFmpeg could not make a GIF from this video.\n' + r.log.trim().split('\n').slice(-4).join('\n'));
+        const bytes = (await fs.promises.stat(partial)).size;
+        if (bytes <= o.targetMB * MB) {
+          try { await fs.promises.copyFile(partial, output, fs.constants.COPYFILE_EXCL); }
+          catch (e) { throw new Error('Could not save the file to ' + dir + '. Pick another folder.'); }
+          return { output, bytes, format: 'gif' };
+        }
+        const k = Math.sqrt(o.targetMB * MB / bytes) * 0.93;
+        if (fps > 10 && k < 0.85) fps = Math.max(10, Math.round(fps * k)); else width = Math.floor(width * k);
+        if (width < 96) break;
+      }
+      throw new Error('Could not get the GIF under that size. Trim the clip or pick a larger size.');
+    } finally {
+      await fs.promises.rm(tmp, { recursive: true, force: true });
     }
   }
 

@@ -517,7 +517,7 @@
   // Title bar colours follow the theme.
   const hex = c => { const m = c.match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map(n => Math.round(+n).toString(16).padStart(2, '0')).join('') : '#151516'; };
   const paintTitle = () => { const cs = getComputedStyle(document.querySelector('.titlebar')); api.setTitleBar({ color: hex(cs.backgroundColor), symbol: hex(cs.color) }); };
-  new MutationObserver(paintTitle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(paintTitle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintTitle); setTimeout(paintTitle, 50);
   document.addEventListener('rewinder-page', e => { const n = { home: 'Home', games: 'Games', gallery: 'Clip gallery', compress: 'Compress', clip: 'Settings', edit: 'Edit clip' }[e.detail]; $('tbPage').textContent = n || ''; });
 
