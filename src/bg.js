@@ -39,10 +39,15 @@
 })();
 
 (() => {
+  // The picture is drawn on a canvas that is never shown, then used as a plain background image. A visible
+  // canvas loses its pixels when the graphics driver resets (e.g. when another window such as the desktop
+  // widget opens), which left the background black; an image does not.
+  const holder = document.createElement('div');
+  holder.id = 'bgc'; holder.setAttribute('aria-hidden', 'true');
+  document.body.prepend(holder);
   const c = document.createElement('canvas');
-  c.id = 'bgc'; c.setAttribute('aria-hidden', 'true');
-  document.body.prepend(c);
   const ctx = c.getContext('2d', { alpha: false });
+  let url = '';
 
   const dark = () => {
     const t = document.documentElement.dataset.theme;
@@ -83,6 +88,12 @@
       }
     }
     ctx.putImageData(img, 0, 0);
+    c.toBlob(b => {
+      if (!b) return;
+      const u = URL.createObjectURL(b), old = url; url = u;
+      holder.style.backgroundImage = `url("${u}")`;
+      if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
+    }, 'image/png');
   }
 
   let t = null;
@@ -90,5 +101,6 @@
   addEventListener('resize', () => later());
   new MutationObserver(() => later(0)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => later(0));
+  c.addEventListener('contextrestored', () => later(0));
   draw();
 })();

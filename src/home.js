@@ -2,6 +2,7 @@
 (() => {
   const api = window.rewinder, homeRoot = document.getElementById('home'), gamesRoot = document.getElementById('games');
   let cfg = null, st = { running: false, buffered: 0, seconds: 30 }, clips = [], mini = false;
+  let recentRO = null;
   let updaters = [], selPath = '', libFilter = 'all', libQuery = '', gameSel = null, gameSort = 'new';
   const onGames = () => !document.getElementById('page-games').hidden;
   const isVisible = () => !document.getElementById('page-home').hidden || onGames();
@@ -33,6 +34,7 @@
     star: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
     folder: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 16l2.5-2.5"/></svg>',
     bin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
     wave: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>',
     spk: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg>',
     mic: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -69,7 +71,7 @@
     const byClock = st.startedAt ? Math.floor((Date.now() - st.startedAt) / 1000) : 0;
     return Math.min(seconds(), Math.max(st.buffered || 0, byClock));
   };
-  setInterval(() => { if (st.running && !document.hidden) updaters.forEach(f => { try { f(); } catch {} }); }, 1000);
+  setInterval(() => { if (st.running && !document.hidden && (isVisible() || onGames())) updaters.forEach(f => { try { f(); } catch {} }); }, 1000);
   const gameLabel = () => (st.game && (st.game.label || st.game.title || st.game.name)) || '';
   function statusTitle() {
     if (st.running) return gameLabel() ? `${gameLabel()} is being recorded` : 'Recording your screen';
@@ -77,8 +79,10 @@
     if (st.waiting) return 'Looking for a game…';
     return 'Replay buffer is off';
   }
+  // "In game 12:34" / "In game 1:02:03": time since the game was detected (shown while it is recorded)
+  const playTime = since => { const s = Math.max(0, Math.floor((Date.now() - since) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
   function statusSub() {
-    if (st.running) return `Keeping the last ${seconds()} s · ${ready()} s ready`;
+    if (st.running) return `Keeping the last ${seconds()} s · ${ready()} s ready` + (st.game && st.game.since ? ` · In game ${playTime(st.game.since)}` : '');
     if (st.waiting) return 'Open a game and recording starts by itself.';
     if (st.error) return st.error;
     return cfg && cfg.replay.mode === 'auto' ? 'Recording starts when a game opens.' : 'Start it, then press your keybind to save a clip.';
@@ -140,12 +144,13 @@
   function clipCard(c, opts = {}) {
     const th = h('button', { class: 'h-th', 'aria-label': (opts.selectLabel || 'Edit ') + c.name, onclick: () => (opts.onPick ? opts.onPick(c) : editClip(c)) });
     const dur = h('i'); let length = 0;
-    meta(c).then(m => { length = m.dur || 0; if (m.thumb) th.prepend(h('img', { src: m.thumb, alt: '' })); if (m.dur) dur.textContent = fmtDur(m.dur); else dur.remove(); });
+    meta(c).then(m => { length = m.dur || 0; if (m.thumb) th.prepend(h('img', { src: m.thumb, alt: '' })); if (m.dur) dur.textContent = fmtDur(m.dur); else dur.remove();
+      const mk = window.rewinderScrubMarks(c.marks, length); if (mk) { mk.classList.add('thmarks'); th.append(mk); } });
     th.append(dur);
     // Hover the picture and move sideways to look through the clip (same as the gallery).
     let vid = null, bar = null, tip = null, want = -1, busy = false;
     const seek = () => { if (!vid || busy || want < 0 || vid.readyState < 1) return; busy = true; vid.currentTime = want; want = -1; };
-    const stopScrub = () => { if (vid) { vid.removeAttribute('src'); vid.load(); vid.remove(); vid = null; } if (bar) { bar.remove(); bar = null; } if (tip) { tip.remove(); tip = null; } busy = false; want = -1; th.classList.remove('scrubbing'); };
+    const stopScrub = () => { if (vid) { vid.removeAttribute('src'); vid.load(); vid.remove(); vid = null; } if (bar) { bar.remove(); bar = null; } if (tip) { tip.remove(); tip = null; } busy = false; want = -1; th.classList.remove('scrubbing'); th.querySelector('.scrubmarks:not(.thmarks)')?.remove(); };
     // Start the preview only when the mouse rests on the card (not while cards slide past during scrolling).
     let hoverT = 0;
     const startScrub = () => {
@@ -178,6 +183,7 @@
       const more = window.rewinderMore(c.name, () => [
         { label: 'Edit clip', icon: icon(I.edit), run: () => editClip(c) },
         { label: 'Trim / compress', icon: icon(I.squeeze), run: () => compressClip(c) },
+        { label: 'Share to Discord', icon: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v6M9.5 10.5 12 8l2.5 2.5"/>', run: () => api.clipDiscord(c.path) },
         { label: 'Copy to clipboard', icon: icon(I.copy), run: copy },
         { label: 'Show in folder', icon: icon(I.folder), run: () => api.reveal(c.path) }
       ]);
@@ -233,23 +239,161 @@
       if (!items.length) { chips.replaceChildren(h('span', { class: 'h-sounds-none', text: st.running ? 'Listening for sounds…' : 'Sounds from your game, apps and microphone show here while recording.' })); return; }
       chips.replaceChildren(...items.slice(0, 8).map(i => h('span', { class: 'h-chip k-' + i.kind }, svg(i.kind === 'game' ? I.pad : i.kind === 'mic' ? I.mic : I.spk), i.label)));
     });
-    const recent = clips.slice(0, 4);
-    return h('div', { class: 'h-a' },
-      h('p', { class: 'h-local' }, svg(I.lock), 'Rewinder runs on your PC. Nothing is uploaded.'),
-      h('header', { class: 'h-a-head' }, h('div', {}, kicker, title, sub), keyButton()),
-      h('section', { class: 'h-a-hero card', 'aria-label': 'Replay buffer' }, ring(260, 18),
-        h('div', { class: 'h-a-ctl' },
-          h('div', { class: 'h-row' }, saveBtn('h-big'), toggleBtn('h-big2')),
-          h('div', { class: 'h-tiles' },
-            tile('Clip length', lens, r.seconds, v => set({ seconds: +v }), 'hLen'),
-            tile('Quality', quals, `${r.maxHeight}|${r.fps}`, v => { const [hh, f] = v.split('|'); set({ maxHeight: +hh, fps: +f }); }, 'hQual'),
-            tile('Sounds', [['1', 'Separate'], ['0', 'Mixed together']], r.tracks ? '1' : '0', v => set({ tracks: v === '1' }), 'hSnd'),
-            micTile),
-          h('p', { class: 'h-tilenote note', text: 'Changing these restarts the replay buffer if it is running.' }),
-          soundRow)),
-      h('section', { 'aria-label': 'Recent clips' },
-        h('div', { class: 'h-sechead' }, h('h2', { text: 'Recent clips' }), h('button', { class: 'h-link', text: 'Open gallery', onclick: () => nav('gallery') })),
-        recent.length ? h('div', { class: 'h-grid4' }, recent.map(c => clipCard(c))) : emptyClips('No clips yet. Start the buffer and press your keybind.')));
+    // Marked moments: a fixed-size panel beside the recent clips. The list scrolls inside it, so more marks
+    // (or none yet) never change the page's height.
+    const markList = h('div', { class: 'h-ml', role: 'list' });
+    // The mark key is a button you can click to change, like the clip keybind (no cut-off hint text).
+    const mkKeys = h('span', { class: 'h-keys' });
+    const markHint = h('button', { class: 'h-mkkey', 'data-ttl': 'Mark key: click to change' }, h('span', { class: 'h-keylbl', text: 'Mark key' }), mkKeys, h('span', { class: 'h-keyedit', 'aria-hidden': 'true' }, svg(I.edit)));
+    const drawMk = () => { const on = !!r.markKey && r.markKeep > 0; mkKeys.replaceChildren(...(on ? r.markKey.split('+').map(k => h('kbd', { text: k })) : [h('span', { class: 'h-listen', text: 'Off' })])); markHint.setAttribute('aria-label', on ? `Mark key ${r.markKey}. Click to change.` : 'Marked moments are off'); };
+    markHint.onclick = () => {
+      if (!(r.markKey && r.markKeep > 0)) return settingsAt('secLen');
+      if (markHint.classList.contains('listening')) return window.rewinderCaptureKey(() => {})();
+      markHint.style.minWidth = markHint.offsetWidth + 'px'; markHint.classList.add('listening'); mkKeys.replaceChildren(h('span', { class: 'h-listen', text: 'Press keys…' }));
+      window.rewinderCaptureKey(async res => {
+        if (res.hint) { mkKeys.replaceChildren(h('span', { class: 'h-listen', text: res.hint })); return; }
+        markHint.classList.remove('listening'); markHint.style.minWidth = '';
+        if (res.text) { if (res.text === r.hotkey) { toast('That is already the clip keybind', { sub: 'Pick a different combination for marking.', bad: true }); drawMk(); return; } await set({ markKey: res.text }); }
+        else drawMk();
+      });
+    };
+    drawMk();
+    const markBtn = h('button', { class: 'sm h-markbtn', text: 'Mark now', onclick: () => api.replayMark() });
+    const saveAll = h('button', { class: 'sm', text: 'Save all', onclick: async e => { e.currentTarget.disabled = true; await api.markSave('all'); } });
+    const markPanel = h('section', { class: 'h-a-marks card', 'aria-label': 'Marked moments' },
+      h('div', { class: 'h-ch' }, h('h2', { text: 'Marked moments' }), h('span', { class: 'h-ch-sub', text: r.markKey && r.markKeep > 0 ? `kept ${r.markKeep} min` : 'off' })),
+      markList, h('div', { class: 'h-ml-foot' }, markHint, saveAll));
+    const ago = at => { const s = Math.max(0, Math.round((Date.now() - at) / 1000)); return s < 60 ? `${s} s ago` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} ago`; };
+    let markKey = '';
+    live(() => {
+      const on = !!r.markKey && r.markKeep > 0;
+      const ms = on && st.running ? (st.marks || []) : [];
+      markBtn.disabled = !on || !st.running; saveAll.disabled = ms.length < 2; saveAll.textContent = ms.length > 1 ? `Save all ${ms.length}` : 'Save all';
+      const k = on + '|' + ms.map(m => m.id).join(',');
+      if (k === markKey) { markList.querySelectorAll('.h-ago').forEach(e => { e.textContent = ago(+e.dataset.at); }); return; }
+      markKey = k;
+      if (!on) { markList.replaceChildren(h('div', { class: 'h-ml-empty' }, h('span', { text: 'Turn on marked moments to save highlights after they happen.' }), h('button', { class: 'sm', text: 'Turn on', onclick: () => set({ markKeep: 5 }) }))); return; }
+      if (!ms.length) { markList.replaceChildren(h('div', { class: 'h-ml-empty' }, h('span', { text: 'No marks yet. Press the mark key in game when something good happens.' }))); return; }
+      markList.replaceChildren(...ms.slice().reverse().map((m, i) => h('div', { class: 'h-mark', role: 'listitem' },
+        h('b', { text: `#${ms.length - i}` }), h('span', { class: 'h-ago', 'data-at': m.at, text: ago(m.at) }),
+        h('button', { class: 'sm primary', text: 'Save', onclick: async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Saving…'; const res = await api.markSave(m.id); if (res && res.error) { b.disabled = false; b.textContent = 'Save'; toast('Could not save that moment', { sub: res.error, bad: true }); } } }),
+        h('button', { class: 'sm h-markx', 'aria-label': 'Forget this mark', text: '×', onclick: () => api.markDrop(m.id) }))));
+    });
+    const recent = clips.slice(0, 6);
+    const recentSec = h('div', { class: 'h-a-recent' },
+      recent.length ? h('div', { class: 'h-grid4 h-recentrow' }, recent.map(c => clipCard(c))) : emptyClips('No clips yet. Start the buffer and press your keybind.'));
+    if (recentRO) recentRO.disconnect();
+    recentRO = new ResizeObserver(() => fitRecent(recentSec)); recentRO.observe(recentSec);
+    requestAnimationFrame(() => fitRecent(recentSec));
+    const disk = h('div', { class: 'h-disk', role: 'status' });
+    live(() => {
+      disk.hidden = !st.lowDisk; if (!st.lowDisk) return;
+      disk.replaceChildren(h('b', { text: 'Low disk space' }), h('span', { text: `${(st.diskFree / 1e9).toFixed(1)} GB free on the drive your clips are saved to.` }), h('button', { class: 'sm', text: 'Manage storage', onclick: () => settingsAt('secSave') }));
+    });
+    // ---- buffer card: status, the big number, Mark + Save, a timeline meter with moving marks, quick settings ----
+    const markOn = () => !!r.markKey && r.markKeep > 0;
+    const keysOf = t => (t || '').split('+').filter(Boolean).map(k => h('kbd', { text: k }));
+    const big = h('div', { class: 'h-bbig' }), spec = h('div', { class: 'h-bspec' });
+    live(() => {
+      big.replaceChildren(st.running ? document.createTextNode(`${st.buffered || 0} s`) : document.createTextNode(st.starting ? 'Starting…' : 'Off'),
+        h('small', { text: st.running ? `of ${seconds()} s ready` : st.starting ? '' : 'not recording' }));
+      spec.replaceChildren(h('i', { class: 'h-bdot' + (st.running ? ' on' : st.starting ? ' wait' : '') }), h('b', { text: 'Replay buffer' }),
+        document.createTextNode(` · ${r.maxHeight ? r.maxHeight + 'p' : 'Full size'} · ${r.fps} fps · ${r.mbps} Mbps`));
+    });
+    const markMoment = h('button', { class: 'h-markmoment', onclick: () => api.replayMark() }, svg(I.flag), h('span', { text: 'Mark moment' }));
+    markMoment.dataset.ttl = r.markKey ? 'Mark key: ' + r.markKey.replace(/\+/g, ' + ') : '';
+    live(() => { markMoment.disabled = !st.running || !markOn(); markMoment.hidden = !markOn(); });
+    const saveMain = h('button', { class: 'primary h-savemain', onclick: () => api.replaySave() });
+    live(() => { saveMain.disabled = !st.running || !!st.saving; saveMain.replaceChildren(h('span', { text: st.saving ? 'Saving…' : `Save the last ${seconds()} s` })); saveMain.dataset.ttl = r.hotkey ? 'Clip key: ' + r.hotkey.replace(/\+/g, ' + ') : ''; });
+    // Timeline meter: the right edge is "now". The highlighted end is what a save keeps; green ticks are marks,
+    // sliding left as time passes until they fall off the kept window.
+    const mFill = h('i', { class: 'h-mfill' }), mClip = h('i', { class: 'h-mclip' }), mTicks = h('div', { class: 'h-mticks' }), mSaved = h('div', { class: 'h-msaves' });
+    const mL = h('span', {}), mC = h('span', { class: 'h-mcl' }), mR = h('span', { text: 'now' });
+    const meter = h('div', { class: 'h-meter' }, h('div', { class: 'h-mtrack' }, mFill, mClip, mSaved, mTicks), h('div', { class: 'h-mscale' }, mL, mC, mR));
+    const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : `${Math.round(s)} s`;
+    const tickEls = new Map(), savedEls = new Map();
+    live(() => {
+      const win = markOn() ? Math.max(r.markKeep * 60, seconds()) : seconds();
+      const el = st.running && st.startedAt ? (Date.now() - st.startedAt) / 1000 : 0;
+      mFill.style.width = Math.min(100, el / win * 100) + '%';
+      mClip.style.width = Math.min(seconds(), el) / win * 100 + '%';
+      mClip.classList.toggle('full', el >= seconds());
+      mL.textContent = '−' + fmtS(win); mR.textContent = 'now';
+      mC.textContent = markOn() ? `last ${fmtS(seconds())} is saved` : '';
+      // the label sits just left of the kept part; when that part is most of the bar it moves inside it instead
+      const X = Math.min(100, seconds() / win * 100);
+      if (X > 55) { mC.style.right = 'auto'; mC.style.left = `max(calc(${100 - X}% + 8px), 56px)`; }
+      else { mC.style.left = 'auto'; mC.style.right = `max(calc(${X}% + 8px), 44px)`; }
+      // clips already saved: a band per clip that slides left; once it has left the kept part, the next save has no overlap
+      const sv = st.running ? (st.saves || []) : [], seenS = new Set();
+      sv.forEach(x => {
+        const endAge = (Date.now() - x.at) / 1000, startAge = endAge + x.len;
+        const l = 100 - startAge / win * 100, rgt = 100 - endAge / win * 100; if (rgt <= 0) return;
+        const key = x.at + ':' + x.len; seenS.add(key);
+        let b = savedEls.get(key);
+        if (!b) { b = h('i', { class: 'h-msave' + (x.mark ? ' mark' : '') }); savedEls.set(key, b); mSaved.append(b); }
+        const L = Math.max(0, l); b.style.left = L + '%'; b.style.width = Math.max(0.6, rgt - L) + '%';
+        b.classList.toggle('out', l + (rgt - l) < 100 - X);
+        b.dataset.ttl = `Saved clip · ${fmtS(x.len)} · ended ${fmtS(endAge)} ago` + (endAge < seconds() ? ' · a save now would overlap it' : ' · a save now has none of it');
+      });
+      for (const [k, b] of savedEls) if (!seenS.has(k)) { b.remove(); savedEls.delete(k); }
+      const ms = st.running && markOn() ? (st.marks || []) : [], seen = new Set();
+      ms.forEach((m, i) => {
+        const age = (Date.now() - m.at) / 1000, x = 100 - age / win * 100; if (x < 0) return;
+        seen.add(m.id);
+        let t = tickEls.get(m.id);
+        if (!t) { t = h('button', { class: 'h-mtick', onclick: () => api.markSave(m.id) }); tickEls.set(m.id, t); mTicks.append(t); }
+        t.style.left = x + '%'; t.dataset.ttl = `Mark #${i + 1} · ${fmtS(age)} ago · click to save`; t.setAttribute('aria-label', t.dataset.ttl);
+      });
+      for (const [id, t] of tickEls) if (!seen.has(id)) { t.remove(); tickEls.delete(id); }
+    });
+    const bufCard = h('section', { class: 'h-buf card', 'aria-label': 'Replay buffer' },
+      h('div', { class: 'h-btop' }, h('div', { class: 'h-bstat' }, spec, big), h('div', { class: 'h-bacts' }, markMoment, saveMain)),
+      meter,
+      h('div', { class: 'h-tiles h-qs' },
+        tile('Clip length', lens, r.seconds, v => set({ seconds: +v }), 'hLen'),
+        tile('Quality', quals, `${r.maxHeight}|${r.fps}`, v => { const [hh, f] = v.split('|'); set({ maxHeight: +hh, fps: +f }); }, 'hQual'),
+        tile('Sounds', [['1', 'Separate tracks'], ['0', 'Mixed together']], r.tracks ? '1' : '0', v => set({ tracks: v === '1' }), 'hSnd'),
+        micTile),
+      h('div', { class: 'h-a-foot' }, soundRow, h('p', { class: 'h-tilenote note', text: 'Changes restart the buffer.' })));
+    const recentCard = h('section', { class: 'h-reccard card', 'aria-label': 'Recent clips' },
+      h('div', { class: 'h-ch' }, h('h2', { text: 'Recent clips' }), h('button', { class: 'h-link', text: clips.length ? `View all ${clips.length} →` : 'Open gallery', onclick: () => nav('gallery') })),
+      recentSec);
+    return h('div', { class: 'h-a pro' },
+      h('header', { class: 'h-a-head' }, h('div', { class: 'h-a-title' }, kicker, title, sub), h('div', { class: 'h-a-tools' }, keyButton(), toggleBtn('h-tbtn'))),
+      disk,
+      h('div', { class: 'h-pgrid' },
+        h('div', { class: 'h-pleft' }, bufCard, recentCard),
+        markPanel));
+  }
+
+  // Recent clips: exactly one row that fills the space below the buffer card, top to bottom. The number of
+  // cards is picked so the pictures stay as close to 16:9 as possible (only a sliver is ever cropped).
+  function fitRecent(sec) {
+    const row = sec.querySelector('.h-recentrow'); if (!row || !row.isConnected) return;
+    const W = row.clientWidth - 8, H = row.clientHeight - 8, gap = 14; if (W < 50 || H < 50) return;
+    const first = row.children[0], th = first && first.querySelector('.h-th');
+    const body = first && th && first.offsetHeight > th.offsetHeight ? first.offsetHeight - th.offsetHeight : 96;
+    // try one or two rows of 1-6 cards; pick the layout whose pictures are closest to 16:9 (uncropped)
+    const n = row.children.length;
+    let pick = { cols: 1, rows: 1, thh: Math.max(64, H - body), off: Infinity };
+    for (let r = 1; r <= 2; r++) for (let c = 1; c <= 6; c++) {
+      if (r * c > n && !(r === 1 && c === 1)) continue;
+      if (r > 1 && r * c > n) continue;
+      const w = (W - gap * (c - 1)) / c; if (w < 170) break;
+      const thh = (H - gap * (r - 1)) / r - body; if (thh < 64) continue;
+      // a cropped (too tall) picture is worse than a letterboxed gap, and more cards beat fewer when close
+      const ratio = (w / thh) / (16 / 9), off = Math.abs(Math.log(ratio)) * (ratio < 1 ? 1.6 : 1) - (r * c) * 0.015;
+      if (off < pick.off) pick = { cols: c, rows: r, thh, off };
+    }
+    const { cols, rows } = pick;
+    // never crop: a picture is at most as tall as 16:9 of its width
+    const thh = Math.min(pick.thh, ((W - gap * (cols - 1)) / cols) * 9 / 16);
+    row.style.setProperty('--thh', Math.floor(thh) + 'px');
+    if (cols !== +row.dataset.cols) { row.dataset.cols = cols; row.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; }
+    row.dataset.rows = rows;
+    const show = cols * rows;
+    [...row.children].forEach((c, i) => { c.hidden = i >= show; });
   }
 
   /* ---------- C · game launcher ---------- */
@@ -330,6 +474,17 @@
   }
 
   /* ---------- D · mini ---------- */
+  // Mini mode's Mark button: marks a moment, shows how many are waiting to be saved
+  function markMini() {
+    const n = h('i', { class: 'h-dmark-n' });
+    const b = h('button', { class: 'h-dmark', onclick: () => api.replayMark() }, svg(I.flag), h('span', { text: 'Mark' }), n);
+    live(() => {
+      const r = cfg.replay, on = !!r.markKey && r.markKeep > 0, c = on && st.running ? (st.marks || []).length : 0;
+      b.disabled = !on || !st.running; n.textContent = c ? String(c) : '';
+      b.dataset.ttl = !on ? 'Marked moments are off (Settings → Clip length)' : `Mark this moment (${r.markKey})${c ? ` · ${c} waiting on Home` : ''}`;
+    });
+    return b;
+  }
   function layoutMini() {
     const r = cfg.replay;
     const name = h('b', { class: 'h-d-game' }); const info = h('span', { class: 'h-sub' });
@@ -342,7 +497,7 @@
     const panel = h('section', { class: 'h-d-panel card', 'aria-label': 'Rewinder mini' }, head,
       h('div', { class: 'h-d-top' }, ring(mini ? 96 : 112, 10), h('div', { class: 'h-d-txt' }, name, info, h('div', { class: 'h-chips' }, h('span', { class: 'h-chip', text: r.maxHeight ? r.maxHeight + 'p' : 'Full size' }), h('span', { class: 'h-chip', text: r.mic ? 'Mic on' : 'Mic off' })))),
       h('div', { class: 'h-row' }, saveBtn('h-big', () => `Save clip · ${keyParts().join('+')}`)),
-      h('div', { class: 'h-row' }, toggleBtn('h-full')),
+      h('div', { class: 'h-row' }, toggleBtn('h-full'), markMini()),
       lens,
       h('div', {}, h('div', { class: 'h-sechead sm' }, h('span', { text: 'Last clips' }), h('button', { class: 'h-link', text: `All ${clips.length}`, onclick: () => { if (mini) api.setMini(false); nav('gallery'); } })),
         last.length ? h('div', { class: 'h-grid3' }, last.map(c => clipCard(c, { noGame: true, compact: true }))) : emptyClips('No clips yet.')));
@@ -352,7 +507,7 @@
         h('h2', { text: 'Stay in your game' }),
         h('p', { class: 'note hint', text: 'Open Rewinder as a small always-on-top window you can park on a second screen. Press the arrows in its corner to come back here.' }),
         h('p', { class: 'note hint', text: `When you press ${keyParts().join(' + ')}, a short "Clip saved" card appears over your game. You can also show a small REC badge while recording. Both are in Settings › General. They show over games in borderless or windowed mode.` }),
-        h('div', { class: 'h-row' }, h('button', { class: 'h-ghost', text: 'Overlay settings', onclick: () => settingsAt('secLayout') }))));
+        h('div', { class: 'h-row' }, h('button', { class: 'h-ghost', text: 'Overlay settings', onclick: () => settingsAt('secSave') }))));
   }
 
   /* ---------- render ---------- */
@@ -367,6 +522,7 @@
   async function loadClips() { try { clips = await api.clips(); } catch { clips = []; } }
   async function refresh() { cfg = await api.settingsGet(); await loadClips(); render(); }
   api.onReplayState(s => { const before = !!(st.game && st.game.label) + '|' + (st.game && st.game.label) + '|' + st.running; st = s; const after = !!(st.game && st.game.label) + '|' + (st.game && st.game.label) + '|' + st.running; if (before !== after && onGames() && !mini) render(); else updaters.forEach(f => { try { f(); } catch {} }); });
+  document.addEventListener('rewinder-clips-changed', async () => { await loadClips(); if (isVisible()) render(); });
   api.onReplayEvent(async ev => { if (ev.type === 'saved' || ev.type === 'deleted' || ev.type === 'clips-changed') { await loadClips(); if (isVisible()) render(); } });
   api.onMini(m => { mini = !!m; document.body.classList.toggle('mini', mini); if (mini) nav('home'); render(); });
   // A microphone plugged in or out: refresh the microphone tile (unless a list is open).

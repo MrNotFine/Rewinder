@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src file:; img-src file: data: https://cdn.cloudflare.steamstatic.com"><title>Rewinder</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src file:; img-src file: data: blob: https://cdn.cloudflare.steamstatic.com"><title>Rewinder</title>
 <style>
 :root{--btn:#f7f7fd;--btnh:#ececf2;--bline:#c9c9ce;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%2363636a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--bg:#f2f2f8;--card:#fff;--ink:#181819;--mut:#606062;--line:#e4e4ea;--acc:#272729;--accink:#fff;--soft:#ebebf1;--good:#15803d;--mid:#a16207;--bad:#c2323c}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--btn:#252527;--btnh:#2f2f31;--bline:#464649;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%23a1a1a9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--bg:#111112;--card:#1a1a1c;--ink:#ececf2;--mut:#a2a2a6;--line:#2b2b2d;--acc:#e4e4ea;--accink:#141415;--soft:#2a2a2c;--good:#4ade80;--mid:#f0ad45;--bad:#ff7c83}}
@@ -679,7 +679,7 @@ body *:not(#toast):not(.ddmenu):not(.modal):not(.updcard){backdrop-filter:none!i
 /* ---- 2.0.0: Rewinder ---- */
 html{background:var(--bg)}
 body{background:transparent}
-#bgc{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+#bgc{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;background-size:100% 100%;background-repeat:no-repeat}
 /* elevation: soft shadows on raised surfaces */
 :root{--sh1:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.05);--sh2:0 2px 6px rgba(0,0,0,.06),0 12px 30px rgba(0,0,0,.08);--ease:cubic-bezier(.2,.8,.2,1)}
 :root:not([data-theme=light]){--sh1:0 1px 2px rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.22);--sh2:0 4px 12px rgba(0,0,0,.35),0 18px 44px rgba(0,0,0,.35)}
@@ -874,6 +874,166 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
 .themes button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;border-radius:12px;text-align:left;font-size:12.5px;font-weight:700}
 .themes button i{display:block;height:34px;border-radius:8px;border:1px solid rgba(128,128,128,.3);background:linear-gradient(135deg,var(--a) 0 22%,var(--b) 22% 62%,var(--c) 62%)}
 .themes button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+/* ---- 2.0.10: settings tidy-up — icons in the section list, a search box, a one-line description per section ---- */
+.ctabs button{display:flex;align-items:center;gap:10px;text-align:left}
+.ctabs button svg{width:17px;height:17px;flex:none;opacity:.8}
+.ctabs button[aria-current=true] svg{opacity:1}
+.csec .secdesc{margin:-4px 0 14px;color:var(--mut);font-size:13px}
+.ssearch{position:relative;margin:0 0 8px}
+.ssearch>svg{position:absolute;left:11px;top:50%;width:15px;height:15px;margin-top:-7.5px;color:var(--mut);pointer-events:none}
+.ssearch input{width:100%;box-sizing:border-box;height:40px;padding:0 10px 0 34px;border-radius:12px;border:1px solid var(--bline)!important;background:color-mix(in srgb,var(--card) 70%,transparent)!important;color:var(--ink);box-shadow:var(--sh1)!important;font-size:14px}
+.ssearch input::placeholder{color:var(--mut)}
+.ssearch input:focus{border-color:var(--acc)!important;outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)!important}
+.sresults{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);padding:5px;border-radius:12px;background:var(--card);border:1px solid var(--bline);box-shadow:var(--sh2);max-height:320px;overflow:auto}
+.sresults button{display:block;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:8px;background:none;font-size:13px;line-height:1.3}
+.sresults button small{display:block;color:var(--mut);font-size:11.5px}
+.sresults button:hover,.sresults button.on{background:var(--btnh)}
+.sresults .none{padding:8px 9px;color:var(--mut);font-size:13px}
+.csec .secdesc + h3.laysub,.csec .secdesc + .sub h3{margin-top:0}
+.csec h3.laysub{margin-top:18px}
+.sresults button{font-weight:600}
+.csec .found{animation:found 1.6s var(--ease)}
+@keyframes found{0%,40%{background:color-mix(in srgb,var(--acc) 18%,transparent);border-radius:10px}100%{background:transparent}}
+/* ---- 2.1.0: session recap ---- */
+.modal.recap .mbox{width:min(720px,100%);text-align:left;padding:20px 22px 18px;max-height:calc(100vh - 60px);display:flex;flex-direction:column}
+.rchead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rckicker{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.rchead h3{margin:2px 0 0;font-size:22px;letter-spacing:-.01em}
+.rcx{width:32px;height:32px;padding:0;border-radius:10px;font-size:20px;line-height:1}
+.rcstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.rcstat{padding:10px 12px;border-radius:12px;background:var(--btn);border:1px solid var(--line)}
+.rcstat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.rcstat span{font-size:12px;color:var(--mut)}
+.rcnone{margin:4px 0 14px}
+.rclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;overflow:auto;min-height:0;padding:2px;margin-bottom:14px}
+.rcclip{border-radius:12px;border:1px solid var(--line);background:var(--btn);overflow:hidden;transition:opacity .2s,border-color .2s}
+.rcclip.kept{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.rcclip.gone{opacity:.45}
+.rcth{position:relative;aspect-ratio:16/9;background:var(--soft)}
+.rcth img{width:100%;height:100%;object-fit:cover;display:block}
+.rclen{position:absolute;right:6px;bottom:6px;font:700 11px/1 ui-monospace,Consolas,monospace;padding:3px 5px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff}
+.rclen:empty{display:none}
+.rcname{padding:7px 9px 4px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcbtns{display:flex;gap:6px;padding:0 9px 9px}.rcbtns button{flex:1;padding:5px 0}
+.rcbtns .note{font-size:12px;margin:3px 0}
+.rcfoot{display:flex;justify-content:flex-end;gap:10px}
+.rcfoot button{padding:9px 18px}
+/* ---- 2.1.0: marked moments on Home ---- */
+.h-marks{padding:12px 16px;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.h-marks[hidden]{display:none}
+.h-marks-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.h-marks-hint{margin:0;flex:1;min-width:180px;font-size:12.5px}
+.h-marklist{display:flex;gap:8px;flex-wrap:wrap}
+.h-mark{display:inline-flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:12px;background:var(--btn);border:1px solid var(--bline);font-size:13px}
+.h-mark b{color:var(--acc)}
+.h-mark .h-ago{color:var(--mut);font-variant-numeric:tabular-nums;min-width:62px}
+.h-mark button{padding:4px 10px}
+.h-mark .h-markx{padding:4px 8px;line-height:1}
+.h-marks-none{margin:0;font-size:12.5px}.h-marks-none:empty{display:none}
+.mkrow{justify-content:space-between;gap:10px;padding:4px 0}.mkrow>span{flex:1}
+.mkkey{display:inline-flex;align-items:center;gap:10px;padding:6px 12px;border-radius:12px}
+.mkkey kbd{font:600 12px ui-monospace,Consolas,monospace;padding:2px 7px;border:1px solid var(--bline);border-bottom-width:2px;border-radius:6px;background:var(--soft)}
+.mkkey.listening{border-color:var(--acc)}
+#markKeyNote:empty{display:none}
+.stor{padding:4px 0 8px}
+.storbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.storbar i{display:block;height:100%}
+.storlegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:12.5px}
+.storlegend span{display:inline-flex;align-items:center;gap:6px}.storlegend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.storlegend b{font-weight:600;color:var(--mut)}
+#cleanRow{justify-content:space-between;gap:10px}
+.h-disk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px 9px 14px;border-radius:12px;font-size:13px;background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line))}
+.h-disk[hidden]{display:none}.h-disk b{color:var(--bad)}.h-disk span{flex:1;min-width:160px;color:var(--ink)}
+/* ---- 2.1.0: montage — pick clips in the gallery, join them ---- */
+.galgrid.picking .clip .th{cursor:copy}
+.galgrid.picking .clip .acts,.galgrid.picking .clip .favbtn{visibility:hidden}
+.clip .pickn{position:absolute;top:10px;left:10px;z-index:3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);color:#fff;pointer-events:none}
+.galgrid:not(.picking) .clip .pickn{display:none}
+.clip.picked .pickn{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.clip.picked{outline:2px solid var(--acc);outline-offset:2px}
+.pickbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;border-radius:16px;background:var(--card);border:1px solid var(--bline);box-shadow:var(--sh2);font-size:13.5px;white-space:nowrap;animation:mPop .2s var(--ease)}
+.pickbar[hidden]{display:none}
+.pickbar #pickN{margin-right:6px;font-weight:700;width:9.5em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.modal.mont .mbox{width:min(560px,100%);text-align:left;max-height:calc(100vh - 60px);display:flex;flex-direction:column}
+.mont .mlist{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;margin:10px 0 14px}
+.mont .mitem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:var(--btn);border:1px solid var(--line)}
+.mont .mitem img{width:64px;height:36px;object-fit:cover;border-radius:6px;background:var(--soft);flex:none}
+.mont .mitem b{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mont .mitem span{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.mont .mitem button{width:30px;height:30px;padding:0}
+.mont .mopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mont .mopts label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mut)}
+/* ---- 2.1.1: compact dashboard — everything fits the default window, nothing below grows ---- */
+.h-a{gap:16px;padding-top:38px;padding-bottom:22px}
+.h-a-head{align-items:flex-end}
+.h-a-head h1{margin-top:4px}
+.h-a-tools{display:flex;align-items:center;gap:10px}
+.h-widgetbtn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--mut);box-shadow:var(--sh1)}
+.h-widgetbtn[aria-pressed=true]{color:var(--ink);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.h-widgetbtn .h-ico{display:inline-grid}
+.h-a-hero{gap:28px;padding:22px 26px!important}
+.h-a-ctl{gap:12px}
+.h-big,.h-big2{height:54px}
+.h-big{font-size:17px}
+.h-tile .h-tilesel{min-height:64px;padding-top:29px!important;padding-bottom:10px!important}
+.h-tile>span{top:11px}
+.h-a-foot{display:flex;align-items:center;gap:14px;min-height:34px}
+.h-a-foot .h-sounds{flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
+.h-a-foot .h-chips{flex-wrap:nowrap;overflow:hidden}
+.h-a-foot .h-tilenote{margin:0;white-space:nowrap;flex:none;font-size:12px}
+.h-a-bottom{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:stretch;min-height:250px;flex:1}
+.h-a{min-height:calc(100vh - 34px);box-sizing:border-box;max-width:1760px}
+.h-a-recent{min-width:0;display:flex;flex-direction:column}
+.h-a-recent .h-sechead{margin-bottom:10px}
+/* one row of recent clips: as many as fit the width, the rest wait in the gallery */
+.h-recentrow{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;overflow:hidden;padding:4px;margin:-4px}
+.h-recentrow>[hidden]{display:none!important}
+.h-recentrow .h-th{aspect-ratio:auto;height:var(--thh,auto)}
+.h-a-marks{margin:0!important;padding:14px 14px 12px!important;display:flex;flex-direction:column;gap:10px;min-height:0;max-height:100%;height:0;min-height:100%}
+.h-ml-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h-ml-acts{display:flex;gap:6px;flex:none}.h-ml-acts button{padding:5px 10px;white-space:nowrap}
+.h-ml-head .h-sounds-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-ml{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:0 -4px;padding:0 4px}
+.h-ml .h-mark{display:flex;padding:5px 6px 5px 12px}
+.h-ml .h-mark .h-ago{flex:1}
+.h-ml-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:10px 14px;border:1px dashed var(--bline);border-radius:12px;font-size:12.5px;color:var(--mut)}
+.h-ml-hint{margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.h-ml-foot{display:flex;align-items:center;gap:8px}.h-ml-foot button{padding:5px 10px;white-space:nowrap;flex:none}
+@media(max-width:1100px){.h-a-bottom{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:860px){.h-a-bottom{grid-template-columns:minmax(0,1fr)}.h-a-marks{height:auto;min-height:200px}.h-a-foot .h-tilenote{display:none}}
+/* ---- 2.1.1: compress — options that don't apply to the chosen format are greyed out, not removed ---- */
+#page-compress .na{opacity:.45}
+#page-compress .na input,#page-compress .na select{cursor:not-allowed}
+#fmtNote{min-height:3em}
+/* ---- 2.1.1: green ticks for marked moments on trim bars, the editor seek bar and hover previews ---- */
+.mtick{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:#3ddc84;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:auto;z-index:1}
+.dual .dtrack i.mtick{top:-6px;bottom:-6px;background:#3ddc84;border-radius:2px;pointer-events:none;z-index:1}
+.seekwrap{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+.seekwrap input{flex:1;width:100%}
+.seekmarks{position:absolute;left:8px;right:8px;top:50%;height:4px;margin-top:-2px;pointer-events:none}
+.seekmarks .mtick{top:-5px;bottom:-5px;pointer-events:none}
+.scrubmarks{position:absolute;left:0;right:0;bottom:0;height:4px;pointer-events:none;z-index:2}
+.scrubmarks .mtick{top:-7px;bottom:0;width:3px;pointer-events:none}
+/* ---- 2.1.0 polish: mini Mark button, no empty tooltip, recent clips sized to fill ---- */
+.gico:not([data-tip])::after{display:none}
+.h-dmark{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;padding:0 14px;font-weight:700}
+.h-d .h-row .h-full{flex:1}
+.h-dmark .h-ico{display:inline-grid}
+.h-dmark-n{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:99px;background:var(--acc);color:var(--accink)}
+.h-dmark-n:empty{display:none}
+.h-a-recent{min-height:0}
+.h-recentrow{flex:1 1 0;height:0;min-height:0;align-content:start}
+/* ---- 2.1.x: steadier layouts — scroll bars reserve their space, so nothing moves when one appears ---- */
+.h-ml,.rclist,.mont .mlist,.sresults,.ctabs,#csScroll,.ddmenu,.edtracks,#galGrid{scrollbar-gutter:stable}
+.h-ml{margin-right:-2px;padding-right:2px}
+.h-ml-foot{justify-content:space-between}
+.h-mkkey{display:inline-flex;align-items:center;gap:7px;min-width:0;height:32px;padding:0 8px 0 10px;border-radius:10px;font-size:12px;color:var(--mut);white-space:nowrap}
+.h-mkkey .h-keylbl{font-weight:600}
+.h-mkkey kbd{font:600 11px ui-monospace,Consolas,monospace;padding:1px 5px;border:1px solid var(--bline);border-bottom-width:2px;border-radius:5px;background:var(--soft);color:var(--ink)}
+.h-mkkey .h-keys{display:inline-flex;gap:3px}
+.h-mkkey .h-keyedit{display:inline-grid;opacity:.6}
+.h-mkkey .h-keyedit svg{width:13px;height:13px}
+.h-mkkey.listening{border-color:var(--acc);color:var(--ink)}
+.h-mkkey:hover .h-keyedit{opacity:1}
 /* ---- 1.5.0: layouts for smaller windows (kept last so nothing overrides them) ---- */
 @media(max-width:1250px){
  #page-clip .hero{grid-template-columns:minmax(0,1fr) auto}
@@ -902,15 +1062,22 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
  .galbar{justify-content:flex-start}
 }
 @media(max-height:620px){#page-clip.wrap{height:auto}#page-clip .cpanel{overflow:visible}#page-clip .cset{align-items:start}.ctabs{position:sticky;top:8px}}
-</style></head><body><script src="bg.js"></script><header class="titlebar"><svg viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="56" fill="#2e2e30"/><rect x="9.5" y="9.5" width="237" height="237" rx="54.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><path d="M136 54A76 76 0 1 1 57 101" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M90 54L134 26V82Z M98 130L128 108V152Z M126 130L156 108V152Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><span class="tb-name">Rewinder</span><span class="tb-sep" aria-hidden="true">/</span><span class="tb-page" id="tbPage">Home</span></header><div class="shell"><nav class="side rail" aria-label="Main">
- <button class="nav" data-page="home" data-tip="Home" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span class="dot" id="navDot"></span></button>
- <button class="nav" data-page="games" data-tip="Games" aria-label="Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5h8c2.3 0 4.2 1.6 4.7 3.9l1.1 5.4a2.6 2.6 0 0 1-4.6 2.1l-1.7-2.4h-7l-1.7 2.4a2.6 2.6 0 0 1-4.6-2.1l1.1-5.4C3.8 8.1 5.7 6.5 8 6.5z"/><path d="M8 9.7v3.6M6.2 11.5h3.6"/><circle cx="15.7" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="17.7" cy="12.5" r="1" fill="currentColor" stroke="none"/></svg></button>
- <button class="nav" data-page="gallery" data-tip="Clip gallery" aria-label="Clip gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></button>
- <button class="nav" data-page="compress" data-tip="Compress" aria-label="Compress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button>
+</style><link rel="stylesheet" href="pro.css"></head><body><script src="bg.js"></script><header class="titlebar"><svg viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="56" fill="#2e2e30"/><rect x="9.5" y="9.5" width="237" height="237" rx="54.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><path d="M136 54A76 76 0 1 1 57 101" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M90 54L134 26V82Z M98 130L128 108V152Z M126 130L156 108V152Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><span class="tb-name">Rewinder</span><span class="tb-sep" aria-hidden="true">/</span><span class="tb-page" id="tbPage">Home</span><span class="tb-grow"></span><span class="tb-rec" id="tbRec" hidden><i></i><span id="tbRecT">REC</span></span><button class="tb-save" id="tbSave" type="button" disabled><span>Save clip</span><kbd id="tbSaveKey"></kbd></button></header><div class="shell"><nav class="side pro" aria-label="Main">
+ <button class="nav" data-page="home" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span class="nl">Home</span><span class="dot" id="navDot"></span></button>
+ <button class="nav" data-page="games" aria-label="Games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5h8c2.3 0 4.2 1.6 4.7 3.9l1.1 5.4a2.6 2.6 0 0 1-4.6 2.1l-1.7-2.4h-7l-1.7 2.4a2.6 2.6 0 0 1-4.6-2.1l1.1-5.4C3.8 8.1 5.7 6.5 8 6.5z"/><path d="M8 9.7v3.6M6.2 11.5h3.6"/><circle cx="15.7" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="17.7" cy="12.5" r="1" fill="currentColor" stroke="none"/></svg><span class="nl">Games</span></button>
+ <button class="nav" data-page="gallery" aria-label="Clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span class="nl">Clips</span><span class="nc" id="ncAll"></span></button>
+ <button class="nav" data-page="compress" aria-label="Compress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg><span class="nl">Compress</span></button>
+ 
+ <div class="ngrp">Library</div>
+ <button class="nav lib" data-lib="fav" aria-label="Favourite clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span class="nl">Favourites</span><span class="nc" id="ncFav"></span></button>
+ <button class="nav lib" data-lib="marked" aria-label="Clips with marked moments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg><span class="nl">Marked</span><span class="nc" id="ncMarked"></span></button>
+ <button class="nav lib" data-lib="montage" aria-label="Montages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="9" rx="2"/><path d="M8 18h11a2 2 0 0 0 2-2V9"/></svg><span class="nl">Montages</span><span class="nc" id="ncMont"></span></button>
  <div class="grow"></div>
- <button class="nav" id="miniBtn" data-tip="Mini mode (small window)" aria-label="Open Rewinder as a small always-on-top window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><rect x="11.5" y="11.5" width="7" height="6" rx="1.5" fill="currentColor"/></svg></button>
- <button class="nav" id="theme" data-tip="Light or dark theme (more in Settings)" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
- <button class="nav navset" data-page="clip" data-tip="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+ <button class="nav" id="miniBtn" aria-label="Open Rewinder as a small always-on-top window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><rect x="11.5" y="11.5" width="7" height="6" rx="1.5" fill="currentColor"/></svg><span class="nl">Mini mode</span></button>
+ <button class="nav" id="widgetNav" aria-pressed="false" aria-label="Desktop widget: a small always-on-top bar with Save and Mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="14" width="18" height="6" rx="3"/><path d="M7 17h.01M11 17h6M8 4h8M12 4v7"/></svg><span class="nl">Desktop widget</span><i class="nsw" aria-hidden="true"></i></button>
+ <button class="nav" id="theme" aria-label="Switch to light mode"><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="nl" id="themeNl">Light mode</span></button>
+ <button class="nav navset" data-page="clip" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="nl">Settings</span></button>
+ <div class="nstore" id="nStore" role="button" tabindex="0" aria-label="Storage"><span>Storage</span><div class="nbar"><i id="nStoreBar"></i></div><small id="nStoreTxt">…</small></div>
  <button class="ver" id="appVer" title="Rewinder version · click to check for updates"></button>
 </nav><div class="content">
 <div class="page wrap" id="page-home"><div id="home" class="home"></div></div>
@@ -955,19 +1122,9 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
  <div class="hero-act"><button class="primary" id="bufToggle">Start replay buffer</button><button id="saveNow" disabled>Save clip now</button></div>
  <div class="hero-key"><span class="lbl">Clip keybind</span><button id="keyChange" class="keybtn" aria-label="Clip keybind. Click to change."><span id="keyShow"></span><span class="kc-edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span></button><button id="keyReset" class="sm">Reset</button></div>
  <div class="hero-foot"><div class="bar"><i id="bufBar"></i></div><p class="note err" id="bufErr" hidden></p><p class="note" id="keyNote"></p></div></section>
-<div class="cset"><nav class="ctabs" aria-label="Settings sections"><button data-sec="secLayout">General</button><button data-sec="secMode">Recording mode</button><button data-sec="secWhat">What to record</button><button data-sec="secLen">Clip length</button><button data-sec="secQual">Quality</button><button data-sec="secSound">Sound</button><button data-sec="secSave">Saving & startup</button><button data-sec="secDeck">Stream Deck</button></nav>
+<div class="cset"><nav class="ctabs" aria-label="Settings sections"><div class="ssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" id="setSearch" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"><div class="sresults" id="setResults" role="listbox" hidden></div></div><button data-sec="secMode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>Recording mode</span></button><button data-sec="secWhat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg><span>What to record</span></button><button data-sec="secLen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg><span>Clip length</span></button><button data-sec="secQual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Quality</span></button><button data-sec="secSound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Sound</span></button><button data-sec="secSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>Storage</span></button><button data-sec="secLayout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span>Appearance</span></button><button data-sec="secDeck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01" stroke-width="2.6"/></svg><span>Stream Deck</span></button></nav>
 <div class="cpanel" id="cpanel">
- <section class="card csec" id="secLayout"><h2>General</h2>
-  <h3 class="laysub">Appearance</h3>
-  <div class="laythemes"><span>Theme</span><div class="themes" id="themeList" role="group" aria-label="Theme"></div></div>
-  <label class="sw uisel">Interface size<select id="uiZoom" aria-label="Interface size" style="width:auto;min-width:200px"></select></label>
-  <p class="note hint">Automatic follows your screen and the window size.</p>
-  <div class="row" style="justify-content:space-between;padding:6px 0 4px"><span>Updates <span class="note" id="updState"></span></span><button class="sm" id="updCheck">Check for updates</button></div>
-  <h3 class="laysub">In-game overlay</h3>
-  <label class="sw">Show a "Clip saved" card over the game when I use the keybind<input type="checkbox" id="bOverlay"></label>
-  <label class="sw">Show a small REC badge while recording<input type="checkbox" id="bRecBadge"></label>
-  <p class="note hint">The overlay shows over games running in borderless or windowed mode. Exclusive full screen hides it.</p></section>
- <section class="card csec" id="secMode"><h2>Recording mode</h2>
+ <section class="card csec" id="secMode"><h2>Recording mode</h2><p class="secdesc">Start the replay buffer yourself, or let Rewinder start it whenever a game opens.</p>
   <div class="chips two" id="modeChips"><button data-mode="manual">I start it myself</button><button data-mode="auto">Detect games</button></div>
   <p class="note hint" id="modeNote"></p>
   <div id="autoBox" hidden>
@@ -978,16 +1135,21 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
     <div class="row"><input type="text" id="alwaysIn" list="runList" placeholder="program name, e.g. mygame.exe" aria-label="Program name" style="flex:1;min-width:0"><button id="alwaysAdd">Add</button></div><datalist id="runList"></datalist>
     <p>Never treat these as games</p><div class="tags" id="neverTags"></div>
    </details></div></section>
- <section class="card csec" id="secWhat"><h2 class="h2tool">What to record<button id="srcRefresh" class="gico sm" data-tip="Refresh the list" aria-label="Refresh the list of screens and windows"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button></h2><div id="sources" class="srcgrid"></div>
+ <section class="card csec" id="secWhat"><h2 class="h2tool">What to record<button id="srcRefresh" class="gico sm" data-ttl="Refresh the list" aria-label="Refresh the list of screens and windows"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button></h2><p class="secdesc">Which screen or window ends up in your clips.</p><div id="sources" class="srcgrid"></div>
   <div class="capm" id="capBox" hidden><label>Capture method<select id="capMethod"><option value="auto">Automatic</option><option value="wgc">Windows Graphics Capture: smoothest on fast monitors</option><option value="dxgi">Desktop Duplication: no yellow border on Windows 10</option></select></label>
   <p class="note hint" id="capNote"></p><div class="row" id="capRestartRow" hidden><button class="sm primary" id="capRestart">Restart Rewinder to apply</button></div></div>
   <p class="note hint wide">Games should run in borderless or windowed mode. Exclusive full screen often records as black.</p></section>
- <section class="card csec" id="secLen"><h2>Clip length</h2><div class="chips four" id="lenChips"></div><label class="row">Custom <input type="number" id="lenCustom" min="5" max="600" placeholder="sec" style="width:84px"> <span class="note">5–600 s</span></label></section>
- <section class="card csec" id="secQual"><h2>Quality</h2><div class="qgrid">
+ <section class="card csec" id="secLen"><h2>Clip length</h2><p class="secdesc">How many seconds your keybind saves. The buffer always keeps this much ready.</p><div class="chips four" id="lenChips"></div><label class="row">Custom <input type="number" id="lenCustom" min="5" max="600" placeholder="sec" style="width:84px"> <span class="note">5–600 s</span></label>
+  <h3 class="laysub">Marked moments</h3>
+  <div class="row mkrow"><span>Mark key</span><button class="mkkey" id="markKeyBtn" type="button"><span id="markKeyShow"></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="sm" id="markKeyReset" type="button">Reset</button></div>
+  <p class="note" id="markKeyNote"></p>
+  <label class="sw uisel">Keep marked moments for<select id="markKeep" aria-label="Keep marked moments for" style="width:auto;min-width:160px"><option value="0">Off</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label>
+  <p class="note hint" id="markHint">Press the mark key in game when something good happens, then save it from Home later. Rewinder keeps that many minutes on disk while recording.</p></section>
+ <section class="card csec" id="secQual"><h2>Quality</h2><p class="secdesc">Higher settings look sharper but make bigger files and use more of your PC while recording.</p><div class="qgrid">
   <label>Picture size<select id="qRes"><option value="1080">Up to 1080p</option><option value="720">Up to 720p</option><option value="480">Up to 480p</option><option value="0">Original (can be heavy)</option></select></label>
   <label>Frame rate<select id="qFps"><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
   <label>Recording bitrate<select id="qMbps"><option value="4">Low · 4 Mbps</option><option value="8">Balanced · 8 Mbps</option><option value="16">High · 16 Mbps</option><option value="30">Very high · 30 Mbps</option></select></label></div></section>
- <section class="card csec" id="secSound"><h2>Sound</h2>
+ <section class="card csec" id="secSound"><h2>Sound</h2><p class="secdesc">Which sounds are recorded, and whether you can change their volume later in Edit clip.</p>
   <label class="sw">Game and system sound<input type="checkbox" id="aSys"></label>
   <div class="micbox"><label for="micDev">Microphone</label>
    <select id="micDev" aria-label="Microphone" data-fulltip=""><option value="off">Off (don't record a microphone)</option><option value="">Windows default</option></select>
@@ -996,14 +1158,38 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
   <label class="sw">Keep each sound separate<input type="checkbox" id="aTracks"></label>
   <p class="note hint" id="aTracksNote"></p><p class="note" id="soundDiag" hidden></p>
   <label class="sw" id="rowEmbed">Also add each sound to the MP4 as its own audio track<input type="checkbox" id="aEmbed"></label></section>
- <section class="card csec" id="secSave"><h2>Saving &amp; startup</h2><div class="two"><div class="sub"><h3>Where clips are saved</h3><p id="clipDir" class="note" style="overflow-wrap:anywhere"></p><div class="row"><button id="dirChange">Change folder</button><button id="dirDefault" class="sm" hidden>Reset</button><button id="dirOpen">Open folder</button></div></div><div class="sub"><h3>Behaviour</h3>
+ <section class="card csec" id="secSave"><h2>Storage</h2><p class="secdesc">Where clips go, and how Rewinder lets you know a clip was saved.</p>
+  <div class="sub"><h3>Where clips are saved</h3><p id="clipDir" class="note" style="overflow-wrap:anywhere"></p><div class="row"><button id="dirChange">Change folder</button><button id="dirDefault" class="sm" hidden>Reset</button><button id="dirOpen">Open folder</button></div></div>
+  <h3 class="laysub">Storage</h3>
+  <div class="stor" id="storBox"><div class="storbar" id="storBar"></div><div class="storlegend" id="storLegend"></div><p class="note" id="storNote">Counting…</p></div>
+  <label class="sw uisel">Delete old clips automatically<select id="cleanDays" aria-label="Delete old clips automatically" style="width:auto;min-width:200px"><option value="0">Never</option><option value="7">Older than 7 days</option><option value="14">Older than 14 days</option><option value="30">Older than 30 days</option><option value="60">Older than 60 days</option><option value="90">Older than 90 days</option></select></label>
+  <div class="row" id="cleanRow" hidden><span class="note" id="cleanPreview"></span><button class="sm" id="cleanNow" type="button">Clean up now</button></div>
+  <p class="note hint">Old clips go to the Recycle Bin. Favourites are never deleted. Home warns you when the drive has less than 5 GB free.</p>
+  <h3 class="laysub">Share to Discord</h3>
+  <label class="sw uisel">Discord upload limit<select id="discordMB" aria-label="Discord upload limit" style="width:auto;min-width:200px"><option value="10">10 MB · free</option><option value="50">50 MB · Nitro Basic</option><option value="500">500 MB · Nitro</option></select></label>
+  <p class="note hint">"Share to Discord" on a clip shrinks it under this size if needed and copies it, ready to paste into a chat.</p>
+  <h3 class="laysub">When a clip is saved</h3>
+  <label class="sw">Show a session recap when a game closes<input type="checkbox" id="bRecap"></label>
+  <label class="sw">Show a pop-up in Rewinder when a clip is saved<input type="checkbox" id="bNote"></label>
+  <label class="sw">Play a sound when I clip with the keybind<input type="checkbox" id="bSound"></label>
+  <label class="sw">Show a "Clip saved" card over the game when I use the keybind<input type="checkbox" id="bOverlay"></label>
+  <label class="sw">Show a small REC badge while recording<input type="checkbox" id="bRecBadge"></label>
+  <p class="note hint">The overlay shows over games running in borderless or windowed mode. Exclusive full screen hides it.</p></section>
+ <section class="card csec" id="secLayout"><h2>Appearance</h2><p class="secdesc">How Rewinder looks, the desktop widget, startup and updates.</p>
+  <h3 class="laysub">Appearance</h3>
+  <div class="laythemes"><span>Theme</span><div class="themes" id="themeList" role="group" aria-label="Theme"></div></div>
+  <label class="sw uisel">Interface size<select id="uiZoom" aria-label="Interface size" style="width:auto;min-width:200px"></select></label>
+  <p class="note hint">Automatic follows your screen and the window size.</p>
+  <label class="sw">Desktop widget: a small always-on-top bar with Save and Mark<input type="checkbox" id="uWidget"></label>
+  <h3 class="laysub">Startup</h3>
   <label class="sw">Start Rewinder when I sign in (in the tray)<input type="checkbox" id="uLaunch"></label>
   <label class="sw">Start the buffer when Rewinder opens<input type="checkbox" id="bAuto"></label>
-  <label class="sw">Show a pop-up in Rewinder when a clip is saved<input type="checkbox" id="bNote"></label>
-  <label class="sw"><span>Play a sound when I clip with the keybind <button class="sm" type="button" style="margin-left:8px">Preview</button></span><input type="checkbox" id="bSound"></label>
   <label class="sw">Keep recording in the tray when the window closes<input type="checkbox" id="bTray"></label>
-  <p class="note hint">Starting with Windows lets games be detected without opening Rewinder yourself.</p></div></div></section>
- <section class="card csec" id="secDeck"><h2>Stream Deck</h2><div class="two"><div class="sub">
+  <p class="note hint">Starting with Windows lets games be detected without opening Rewinder yourself.</p>
+  <h3 class="laysub">Updates</h3>
+  <div class="row" style="justify-content:space-between;padding:6px 0 4px"><span>Updates <span class="note" id="updState"></span></span><button class="sm" id="updCheck">Check for updates</button></div>
+</section>
+ <section class="card csec" id="secDeck"><h2>Stream Deck</h2><p class="secdesc">Save clips and control the buffer from Stream Deck keys.</p><div class="two"><div class="sub">
   <h3>Control Rewinder from a Stream Deck</h3>
   <label class="sw">Let the Stream Deck plugin control Rewinder<input type="checkbox" id="sdOn"></label>
   <p class="note" id="sdState">Checking…</p>
@@ -1015,31 +1201,39 @@ input,textarea,[contenteditable=true],.renamer,.timeedit{-webkit-user-select:tex
  </div></div></section>
 </div></div></div>
 <div class="page wrap" id="page-gallery" hidden>
-<div class="chead galhead"><h1>Clip gallery</h1><p class="sub" id="galSub"></p><label class="galsearch"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="galSearch" type="search" placeholder="Search clips or games" aria-label="Search clips by name or game" autocomplete="off" spellcheck="false"></label></div>
-<div class="galbar"><div class="row"><button id="galFolder" class="gico" data-tip="Open clips folder" aria-label="Open clips folder"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><button id="galRefresh" class="gico" data-tip="Refresh" aria-label="Refresh the gallery"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button><button id="galFavOnly" class="gico favfilter" data-tip="Show favourites only" aria-label="Show favourites only" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button><label class="galgame galsort" hidden><span class="lbl">Game</span><select id="galGame" aria-label="Show clips from game"><option value="">All games</option></select></label><label class="galsort"><span class="lbl">Sort by</span><select id="galSort" aria-label="Sort clips by"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="big">Largest first</option><option value="small">Smallest first</option></select></label></div>
- <div class="seg gsize" id="galSize" role="group" aria-label="Thumbnail size"><button data-s="s" class="gico" data-tip="Small" aria-label="Small thumbnails" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="4.7" height="4.7" rx="1.2"/><rect x="3.0" y="9.7" width="4.7" height="4.7" rx="1.2"/><rect x="3.0" y="16.3" width="4.7" height="4.7" rx="1.2"/><rect x="9.7" y="3.0" width="4.7" height="4.7" rx="1.2"/><rect x="9.7" y="9.7" width="4.7" height="4.7" rx="1.2"/><rect x="9.7" y="16.3" width="4.7" height="4.7" rx="1.2"/><rect x="16.3" y="3.0" width="4.7" height="4.7" rx="1.2"/><rect x="16.3" y="9.7" width="4.7" height="4.7" rx="1.2"/><rect x="16.3" y="16.3" width="4.7" height="4.7" rx="1.2"/></svg></button><button data-s="m" class="gico" data-tip="Medium" aria-label="Medium thumbnails" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="8.0" height="8.0" rx="1.2"/><rect x="3.0" y="13.0" width="8.0" height="8.0" rx="1.2"/><rect x="13.0" y="3.0" width="8.0" height="8.0" rx="1.2"/><rect x="13.0" y="13.0" width="8.0" height="8.0" rx="1.2"/></svg></button><button data-s="l" class="gico" data-tip="Large" aria-label="Large thumbnails" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="18.0" height="8.0" rx="1.2"/><rect x="3.0" y="13.0" width="18.0" height="8.0" rx="1.2"/></svg></button><button data-s="xl" class="gico" data-tip="Huge" aria-label="Huge thumbnails" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="18.0" height="18.0" rx="1.2"/></svg></button></div></div>
-<div id="galGrid" class="galgrid"></div><button id="galTop" class="galtop" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><p id="galEmpty" class="note" hidden style="margin-top:18px">No clips yet. Start the replay buffer and press your keybind.</p>
+<div class="chead galhead"><div class="galtitle"><h1>Clips</h1><p class="sub" id="galSub"></p></div><div class="galacts"><button id="galPick" class="galact" data-tip="Select clips for a montage" aria-label="Select clips for a montage" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="9" rx="2"/><path d="M8 18h11a2 2 0 0 0 2-2V9"/><path d="M7 9.5l1.8 1.8L12.5 8"/></svg><span>Make montage</span></button><button id="galFolder" class="galact" data-tip="Open clips folder" aria-label="Open clips folder"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Open folder</span></button></div></div>
+<div class="galbar"><div class="row"><label class="galsearch"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="galSearch" type="search" placeholder="Search clips or games" aria-label="Search clips by name or game" autocomplete="off" spellcheck="false"></label><div class="seg galfilt" id="galFilt" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="fav" aria-pressed="false">Favourites</button><button data-f="marked" aria-pressed="false">Marked</button><button data-f="edited" aria-pressed="false">Edited</button><button data-f="montage" aria-pressed="false">Montages</button></div><label class="galgame galsort" hidden><span class="lbl">Game</span><select id="galGame" aria-label="Show clips from game"><option value="">All games</option></select></label><label class="galsort"><span class="lbl">Sort by</span><select id="galSort" aria-label="Sort clips by"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="big">Largest first</option><option value="small">Smallest first</option></select></label><button id="galFavOnly" hidden class="gico favfilter" data-tip="Show favourites only" aria-label="Show favourites only" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button></div>
+ <div class="galview"><button id="galRefresh" class="gico" data-tip="Refresh" aria-label="Refresh the gallery"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button><div class="seg gsize" id="galSize" role="group" aria-label="Thumbnail size"><button data-s="s" class="gico" data-tip="Small" aria-label="Small thumbnails" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="4.7" height="4.7" rx="1.2"/><rect x="3.0" y="9.7" width="4.7" height="4.7" rx="1.2"/><rect x="3.0" y="16.3" width="4.7" height="4.7" rx="1.2"/><rect x="9.7" y="3.0" width="4.7" height="4.7" rx="1.2"/><rect x="9.7" y="9.7" width="4.7" height="4.7" rx="1.2"/><rect x="9.7" y="16.3" width="4.7" height="4.7" rx="1.2"/><rect x="16.3" y="3.0" width="4.7" height="4.7" rx="1.2"/><rect x="16.3" y="9.7" width="4.7" height="4.7" rx="1.2"/><rect x="16.3" y="16.3" width="4.7" height="4.7" rx="1.2"/></svg></button><button data-s="m" class="gico" data-tip="Medium" aria-label="Medium thumbnails" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="8.0" height="8.0" rx="1.2"/><rect x="3.0" y="13.0" width="8.0" height="8.0" rx="1.2"/><rect x="13.0" y="3.0" width="8.0" height="8.0" rx="1.2"/><rect x="13.0" y="13.0" width="8.0" height="8.0" rx="1.2"/></svg></button><button data-s="l" class="gico" data-tip="Large" aria-label="Large thumbnails" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="18.0" height="8.0" rx="1.2"/><rect x="3.0" y="13.0" width="18.0" height="8.0" rx="1.2"/></svg></button><button data-s="xl" class="gico" data-tip="Huge" aria-label="Huge thumbnails" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.0" y="3.0" width="18.0" height="18.0" rx="1.2"/></svg></button><button data-s="list" class="gico" data-tip="List" aria-label="List view" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3" y="4.5" width="3" height="3" rx=".6"/><rect x="3" y="10.5" width="3" height="3" rx=".6"/><rect x="3" y="16.5" width="3" height="3" rx=".6"/></svg></button></div></div></div>
+<div id="galGrid" class="galgrid"></div><div class="pickbar" id="pickBar" hidden><span id="pickN">Pick clips in the order you want them</span><button class="sm" id="pickClear" type="button">Clear</button><button class="sm" id="pickCancel" type="button">Done selecting</button><button class="primary" id="pickMontage" type="button" disabled>Make montage</button></div><button id="galTop" class="galtop" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><p id="galEmpty" class="note" hidden style="margin-top:18px">No clips yet. Start the replay buffer and press your keybind.</p>
 </div>
 <div class="page wrap" id="page-edit" hidden>
-<div class="edhead"><button id="edBack">← Clip gallery</button><div class="edtitle"><h1 id="edTitle">Edit clip</h1><p class="sub" id="edSub"></p></div></div>
+<div class="edhead"><button id="edBack">← Clips</button><div class="edtitle"><h1 id="edTitle">Edit clip</h1><p class="sub" id="edSub"></p></div></div>
 <div class="edmain"><div class="edleft">
  <section class="card edplayer"><div class="edvid"><video id="edVideo" playsinline muted></video></div>
-  <div class="edbar"><button id="edPlay" class="primary">Play</button><input type="range" id="edSeek" min="0" max="1000" value="0" aria-label="Position"><span class="tm" id="edTime">0:00 / 0:00</span><button id="edFull" class="sm" aria-label="Full screen">⛶</button></div></section>
+  <div class="edbar"><button id="edPlay" class="primary">Play</button><span class="seekwrap" id="edSeekWrap"><input type="range" id="edSeek" min="0" max="1000" value="0" aria-label="Position"><span class="seekmarks" id="edSeekMarks"></span></span><span class="tm" id="edTime">0:00 / 0:00</span><button id="edFull" class="sm" aria-label="Full screen">⛶</button></div></section>
  <section class="card edtrim"><div class="trimhead"><h2>Trim</h2><span class="trimvals"><span>Start <b id="edSOut"></b></span><span class="tlen" id="edLen"></span><span>End <b id="edEOut"></b></span></span></div>
   <div class="dual" id="edDual"><div class="dtrack"><i id="edFill"></i></div><input type="range" id="edS" min="0" step="0.1" value="0" aria-label="Trim start"><input type="range" id="edE" min="0" step="0.1" value="1" aria-label="Trim end"></div></section>
 </div><div class="edright">
+ <section class="card"><button class="primary" id="edSave" style="width:100%">Save as a new clip</button>
+  <p class="note" id="edStatus" role="status" style="margin:6px 0 0"></p>
+  <div class="edsaverow"><button id="edOpen" class="sm" data-ttl="Opens the original file in your default video player">Open original</button><span class="note">The original is never changed.</span></div></section>
  <section class="card sounds"><h2>Sounds</h2><div id="edTracks"></div><p class="note" id="edNote"></p></section>
  <section class="card" id="edTimingCard"><h2>Sound timing</h2><label>Move all sounds <b id="edNudgeOut">0 ms</b><input type="range" id="edNudge" min="-500" max="500" step="10" value="0"></label>
   <p class="note hint">If the sound arrives a moment before or after the picture, nudge it here.</p></section>
- <section class="card"><button class="primary" id="edSave" style="width:100%;padding:13px">Save as a new clip</button>
-  <p class="note" id="edStatus" role="status" style="margin:8px 0 0"></p>
-  <div class="row" style="margin-top:8px"><button id="edOpen" class="sm">Open the original in your video app</button></div>
-  <p class="note" style="margin:8px 0 0">The original clip is never changed.</p></section>
+ <section class="card eddetails"><h2>Details</h2><dl id="edInfo"></dl></section>
+ <section class="card edmarks" id="edMarksCard" hidden><h2>Marked moments</h2><div id="edMarks" class="edmlist"></div></section>
+ <section class="card edexport"><h2>Export</h2><div class="edexp">
+  <button id="edDiscord" type="button" data-ttl="Shrink under the upload limit and copy, ready to paste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v6M9.5 10.5 12 8l2.5 2.5"/></svg><span>Discord</span></button>
+  <button id="edCompress" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>Compress</span></button>
+  <button id="edGif" type="button" data-ttl="Open in Compress as a GIF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10H8.5a1.5 1.5 0 0 0 0 3H10v-1.5M13 10v3M16.5 13v-3h2"/></svg><span>GIF</span></button>
+  <button id="edCopy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy file</span></button></div></section>
+
 </div></div></div>
 </div></div>
+<footer class="statusbar" id="statusBar" aria-label="Status"><span id="sbRec"><i class="sbdot"></i><span>Buffer off</span></span><span id="sbBuf"></span><span id="sbDisk"></span><span id="sbLocal">Local only · nothing is uploaded</span><span class="sbgrow"></span><span id="sbDeck"></span><button id="sbVer" type="button"></button></footer>
 <div id="upd" class="updcard" hidden role="status" aria-live="polite"><div class="updic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></div><div class="updt"><b id="updTitle"></b><span class="note" id="updSub"></span><div class="row"><button class="primary sm" id="updGo">Install and restart</button><button class="sm" id="updLater">Later</button></div></div></div>
 <div id="confirm" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cfTitle"><div class="mbox"><div class="micon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></div><h3 id="cfTitle"></h3><p class="mname" id="cfName"></p><p class="note" id="cfText"></p><div class="mbtns"><button id="cfCancel">Cancel</button><button id="cfOk" class="danger"></button></div></div></div>
 <div id="toast" role="status" hidden><div class="t-ic" aria-hidden="true"><svg viewBox="0 0 256 256" width="30" height="30" aria-hidden="true"><path d="M136 54A76 76 0 1 1 57 101" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M90 54L134 26V82Z M98 130L128 108V152Z M126 130L156 108V152Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg></div><div class="t-b"><div class="t-t"><span class="t-spin" id="toastSpin" hidden></span><b id="toastText"></b></div><span class="t-s" id="toastSub" hidden></span><button id="toastBtn" class="sm" hidden></button></div><button class="t-x" id="toastX" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script src="micmatch.js"></script>
-<script src="scroll.js"></script><script src="dualtrim.js"></script><script src="cardmenu.js"></script><script src="plan.js"></script><script src="renderer.js"></script><script src="dropdown.js"></script><script src="inline-rename.js"></script><script src="clips.js"></script><script src="home.js"></script><script src="clip-editor.js"></script>
+<script src="scroll.js"></script><script src="dualtrim.js"></script><script src="shell.js"></script><script src="recap.js"></script><script src="cardmenu.js"></script><script src="plan.js"></script><script src="renderer.js"></script><script src="dropdown.js"></script><script src="inline-rename.js"></script><script src="clips.js"></script><script src="home.js"></script><script src="clip-editor.js"></script>
 <script src="timeedit.js"></script></body></html>

@@ -75,6 +75,7 @@ function effectsLite() { return windowHz() > LITE_HZ; }
 function applyUi() {
   const u = settings.get().ui;
   if (win && !win.isDestroyed()) { win.webContents.setZoomFactor(zoomNow()); send('ui-state', { zoom: zoomNow(), auto: u.zoom === 'auto', launch: u.launch, lite: effectsLite(), hz: windowHz() }); }
+  try { require('./widget').sync(); } catch {}
   if (app.isPackaged) { try { app.setLoginItemSettings({ openAtLogin: u.launch, args: u.launch ? ['--hidden'] : [] }); } catch {} }
 }
 function stepZoom(dir) {
@@ -138,6 +139,7 @@ function makeTray() {
       { label: 'Open Rewinder', click: showWindow },
       { label: 'Save clip now', enabled: replay.isRunning(), click: () => replay.saveClip() },
       { label: replay.isRunning() ? 'Stop replay buffer' : 'Start replay buffer', click: () => (replay.isRunning() ? replay.stop() : replay.start()) },
+      { label: 'Desktop widget', type: 'checkbox', checked: !!settings.get().ui.widget, click: m => { settings.set({ ui: { widget: m.checked } }); require('./widget').sync(); send('replay-event', { type: 'settings' }); } },
       { type: 'separator' },
       { label: 'Quit', click: () => { quitting = true; app.quit(); } }
     ]));
@@ -275,6 +277,7 @@ else {
     replay.init({ ffmpeg, getWin: () => win, showWindow, send, applyUi });
     const deck = require('./streamdeck');   // local API for the Stream Deck plugin
     deck.init({ replay: replay.api, showWindow, send });
+    require('./widget').init({ replay: replay.api, showWindow, changed: () => send('replay-event', { type: 'settings' }) });
     if (settings.get().ui.streamdeck) deck.start();
     require('./updater').init({
       send,

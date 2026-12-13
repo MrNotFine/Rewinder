@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>Rewinder widget</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:600 12.5px/1 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#ececf2;user-select:none}
+.bar{box-sizing:border-box;height:52px;display:flex;align-items:center;gap:6px;padding:0 7px 0 12px;border-radius:14px;background:#18181a;border:1px solid #3a3a3e;-webkit-app-region:drag;app-region:drag}
+.st{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b6b70;flex:none}
+.on .dot{background:#ff6b6b;box-shadow:0 0 0 3px rgba(255,107,107,.18)}
+.txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.txt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txt small{font-weight:500;font-size:11px;color:#a2a2a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{-webkit-app-region:no-drag;app-region:no-drag;font:inherit;color:inherit;cursor:pointer;height:34px;border-radius:10px;border:1px solid #47474c;background:#2a2a2d;padding:0 11px;display:inline-flex;align-items:center;gap:6px}
+button:hover{background:#343438}button:disabled{opacity:.5;cursor:default}
+button svg{width:15px;height:15px}
+.save svg{color:#ff6b6b}
+.ic{width:30px;padding:0;justify-content:center;border-color:transparent;background:transparent;color:#a2a2a6}
+.ic:hover{background:#2a2a2d;color:#ececf2}
+.mk[hidden]{display:none}
+.mk i{font-style:normal;font-size:10.5px;background:#ff9a5a;color:#1a0f08;border-radius:99px;padding:2px 5px}
+.mk i:empty{display:none}
+</style></head><body>
+<div class="bar" id="bar">
+  <div class="st"><span class="dot"></span><div class="txt"><b id="t">Rewinder</b><small id="s">Replay buffer off</small></div></div>
+  <button class="save" id="save" title="Save the last seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="saveL">Save</span></button>
+  <button class="mk" id="mark" title="Mark this moment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><i id="mc"></i></button>
+  <button class="ic" id="open" title="Open Rewinder" aria-label="Open Rewinder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+  <button class="ic" id="x" title="Hide the widget" aria-label="Hide the widget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+<script src="widget-view.js"></script>
+</body></html>

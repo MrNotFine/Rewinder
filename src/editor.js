@@ -82,9 +82,10 @@ function init(ctx, h) {
   }
   ipcMain.handle('clips:tracks', async (_, f) => {
     if (!allowed(f)) return null;
-    const side = await sounds(f); let dur = 0;
-    try { dur = (await h.probe(f)).dur; } catch {}
-    return { url: pathToFileURL(f).href, dur, nudge: side && side.nudge || 0, tracks: side ? side.tracks.map(t => ({ id: t.id, label: t.label, kind: t.kind, file: t.file, peak: t.peak })) : [] };
+    const side = await sounds(f); let dur = 0, pr = {};
+    try { pr = await h.probe(f); dur = pr.dur; } catch {}
+    let st = null; try { st = fs.statSync(f); } catch {}
+    return { url: pathToFileURL(f).href, dur, width: pr.width || 0, height: pr.height || 0, fps: pr.fps || 0, bytes: st ? st.size : 0, mtimeMs: st ? st.mtimeMs : 0, nudge: side && side.nudge || 0, tracks: side ? side.tracks.map(t => ({ id: t.id, label: t.label, kind: t.kind, file: t.file, peak: t.peak })) : [] };
   });
   ipcMain.handle('clips:trackdata', async (_, f, file) => {
     if (!allowed(f) || typeof file !== 'string' || file !== path.basename(file)) return null;
@@ -131,6 +132,8 @@ function init(ctx, h) {
       const r = await run(ctx.ffmpeg, args);
       if (r.code !== 0 || !fs.existsSync(tmp) || fs.statSync(tmp).size < 1000) { fs.rmSync(tmp, { force: true }); throw new Error(r.log.trim().split('\n').slice(-2).join(' ') || 'FFmpeg stopped.'); }
       fs.renameSync(tmp, file);
+      // marks move with the trim
+      if (isClip && h.marksOf) { const mk = h.marksOf(p.path).filter(x => x > start && x < end).map(x => Math.round((x - start) * 10) / 10); if (mk.length) h.setInfo(file, { marks: mk }); }
       return { path: file };
     } catch (e) { return { error: e.message || String(e) }; }
   });

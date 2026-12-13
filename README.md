@@ -15,7 +15,14 @@ Everything runs on your PC: nothing is uploaded.
 - **Clip editor**: trim and set the volume of each sound, then save a new clip.
 - **Compressor**: shrink any video to a size limit (8 MB, 25 MB, …) so it fits a chat app.
 - **In-game card** when a clip is saved, an optional REC badge, and a small always-on-top mini window.
-- **Light and dark themes** and automatic updates from this page.
+- **Marked moments**: a second keybind marks "that was good" while you play; save any mark from Home within a few minutes.
+- **Session recap**: when a game closes, see how long you played and every clip from that session (keep, edit or delete).
+- **Share to Discord**: shrinks a clip under Discord's upload limit if needed and copies it, ready to paste.
+- **Montage**: pick clips in the gallery and join them into one video, with straight cuts or quick fades.
+- **Storage manager**: space used per game, automatic clean-up of old clips (favourites are kept) and a low-disk warning.
+- **Desktop widget**: a small always-on-top bar with buffer state, Save and Mark.
+- **GIF export** in the compressor, an in-game play timer, and settings search.
+- **Themes**: Light, Dark, Midnight, Ember, Moss, Violet, OLED black and Sand, plus automatic updates from this page.
 
 ## Stream Deck
 

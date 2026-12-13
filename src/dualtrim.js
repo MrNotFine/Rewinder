@@ -24,3 +24,20 @@ window.rewinderDual = (dual, S, E, fill) => {
   S.addEventListener('input', draw); E.addEventListener('input', draw);
   return { draw };
 };
+
+// Green ticks for marked moments. ticks(el, marks, dur) puts them inside `el` (positioned by %), replacing old ones.
+// scrubMarks(marks, dur) returns a strip for the bottom of a hover preview.
+window.rewinderTicks = (el, marks, dur) => {
+  if (!el) return;
+  el.querySelectorAll(':scope > .mtick').forEach(t => t.remove());
+  if (!dur || !Array.isArray(marks)) return;
+  for (const s of marks) {
+    if (!(s > 0 && s < dur)) continue;
+    const t = document.createElement('i'); t.className = 'mtick'; t.style.left = (s / dur * 100) + '%';
+    t.dataset.ttl = 'Marked moment'; el.append(t);
+  }
+};
+window.rewinderScrubMarks = (marks, dur) => {
+  if (!dur || !Array.isArray(marks) || !marks.length) return null;
+  const s = document.createElement('span'); s.className = 'scrubmarks'; window.rewinderTicks(s, marks, dur); return s;
+};

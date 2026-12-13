@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('rewinder', {
   onAddFiles: fn => ipcRenderer.on('add-files', (_, files) => fn(files)),
   // clipping
   replayState: call('replay:state'), replayStart: call('replay:start'), replayStop: call('replay:stop'), replaySave: call('replay:save'),
+  replayMark: call('replay:mark'), markSave: call('replay:markSave'), markDrop: call('replay:markDrop'), storageInfo: call('storage:info'), storageClean: (days, dry) => ipcRenderer.invoke('storage:clean', days, !!dry), clipDiscord: call('clips:discord'), montage: call('clips:montage'), setWidget: call('ui:widget'),
   settingsGet: call('settings:get'), settingsSet: call('settings:set'), sources: call('sources'),
   clips: call('clips:list'), clipMeta: call('clips:meta'), clipOpen: call('clips:open'), clipsFolder: call('clips:folder'),
   clipDelete: call('clips:delete'), clipRename: (f, name) => ipcRenderer.invoke('clips:rename', f, name), clipFav: (f, on) => ipcRenderer.invoke('clips:fav', f, !!on), clipCopy: call('clips:copy'), pickClipsDir: call('clips:setfolder'),

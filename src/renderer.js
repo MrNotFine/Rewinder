@@ -58,7 +58,9 @@ async function addFiles(paths) {
     skipNote = ''; $('fitText').textContent = `Reading file ${++n} of ${files.length}…`;
     const info = await api.probe(f);
     if (info.error) { skipped.push(`${f.split(/[\\/]/).pop()}: ${first(info.error)}`); continue; }
-    items.push({ id: nextId++, info, status: 'wait', pct: 0 });
+    const it = { id: nextId++, info, status: 'wait', pct: 0, marks: [] };
+    items.push(it);
+    api.clipMeta(f).then(m => { it.marks = (m && m.marks) || []; refresh(); }).catch(() => {});
     refresh();
   }
   if (skipped.length) {
@@ -164,11 +166,15 @@ function refresh() {
   $('fmt').disabled = busy || allAudio;
   $('fmtNote').textContent = allAudio ? 'Audio files are always saved as MP3.' : NOTES[fmtNow()];
   const gif = fmtNow() === 'gif';
-  $('rowMute').hidden = !anyVideo || fmtNow() === 'mp3' || gif;
-  $('rowFps').hidden = !anyVideo || fmtNow() === 'mp3' || gif;
-  $('rowRes').hidden = (has && !anyVideo) || fmtNow() === 'mp3';
-  $('rowMix').hidden = !items.some(i => i.info.audioTracks > 1) || gif;
-  $('rowTone').hidden = !items.some(i => i.info.hdr) || fmtNow() === 'mp3';
+  // Rows that do not apply to the chosen format stay in place, greyed out, so switching formats never moves the
+  // rest of the page. Rows are only removed for things the files themselves decide (no video, no extra tracks, no HDR).
+  const mp3 = fmtNow() === 'mp3';
+  const na = (id, hide, off, why) => { const r = $(id); r.hidden = hide; r.classList.toggle('na', !!off); r.querySelectorAll('input,select').forEach(x => { x.disabled = !!off; }); if (off) r.dataset.ttl = why; else delete r.dataset.ttl; };
+  na('rowMute', !anyVideo, mp3 || gif, gif ? 'GIFs have no sound' : 'MP3 is sound only');
+  na('rowFps', !anyVideo, mp3 || gif, gif ? 'GIFs pick their own frame rate' : 'MP3 is sound only');
+  na('rowRes', has && !anyVideo, mp3, 'MP3 is sound only');
+  na('rowMix', !items.some(i => i.info.audioTracks > 1), gif, 'GIFs have no sound');
+  na('rowTone', !items.some(i => i.info.hdr), mp3, 'MP3 is sound only');
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === target && !$('custom').value));
   const valid = target >= 1 && target <= 4000;
   $('stats').hidden = !(has && valid);
@@ -181,7 +187,7 @@ function refresh() {
     : !waiting ? 'Run again'
     : items.length > 1 ? `Fit ${waiting} file${waiting > 1 ? 's' : ''} under ${target} MB` : `Fit it under ${target} MB`;
   if (!has) { $('fit').style.width = 0; $('fitText').textContent = skipNote || 'Add files to see how they fit.'; return; }
-  if (one) { const [a, z] = range(); $('sOut').textContent = t(a); $('eOut').textContent = t(z); $('tLen').textContent = t(z - a); if (dualC) dualC.draw(); }
+  if (one) { const [a, z] = range(); $('sOut').textContent = t(a); $('eOut').textContent = t(z); $('tLen').textContent = t(z - a); if (dualC) dualC.draw(); window.rewinderTicks($('tDual').querySelector('.dtrack'), one.marks, one.info.dur); }
   if (!valid) { $('fitText').textContent = 'Custom size must be from 1 to 4000 MB.'; $('fit').style.width = 0; return; }
   const sizes = plans.map(x => x.size), big = Math.max(...sizes), sum = sizes.reduce((a, b) => a + b, 0);
   $('fit').style.width = Math.min(100, target / big * 100) + '%';
@@ -200,8 +206,10 @@ function refresh() {
   if (worst.p.gif) { $('q').textContent = q; $('q').style.color = `var(--${c})`; }
   const vids = items.filter(i => i.info.hasVideo);
   document.querySelector('#rowResStat').firstChild.textContent = fmtNow() === 'gif' ? 'GIF size' : 'Suggested resolution';
-  $('rowResStat').hidden = !vids.length || fmtNow() === 'mp3';
-  if (vids.length) {
+  $('rowResStat').hidden = !vids.length;
+  $('rowResStat').classList.toggle('na', fmtNow() === 'mp3');
+  if (vids.length && fmtNow() === 'mp3') $('res').textContent = 'No picture';
+  else if (vids.length) {
     const res = Math.min(...items.filter(i => i.info.hasVideo).map(i => {
       const p = planFor(i).p, short = Math.min(i.info.width, i.info.height);
       return short ? (p.shortSide ? Math.min(p.shortSide, short) : short) : (p.shortSide || 0);
@@ -292,6 +300,8 @@ $('browseDir').onclick = $('addDir').onclick = async () => addFiles(await api.pi
 $('clearAll').onclick = () => { if (!busy) { items = []; lastOut = null; skipNote = ''; $('job').hidden = true; refresh(); } };
 api.onAddFiles(files => addFiles(files));
 document.addEventListener('rewinder-add', e => addFiles(e.detail));
+// "Make a GIF" from the editor: pick the GIF format once the file is in
+document.addEventListener('rewinder-compress-fmt', e => { if (P.FORMATS[e.detail]) { $('fmt').value = e.detail; $('fmt').dispatchEvent(new Event('change', { bubbles: true })); } });
 document.addEventListener('rewinder-swap', async e => {
   if (busy) return;
   const { from, to } = e.detail || {};
@@ -325,3 +335,5 @@ $('theme').onclick = () => window.rewinderTheme.toggle();
 })();
 restore(); refresh();
 document.querySelectorAll('.qinfo').forEach(q => q.addEventListener('click', e => e.preventDefault())); // the info dot sits inside the switch's label
+// short windows: start with "More options" folded so the preview keeps its room
+try { if (innerHeight < 800) { const d = document.querySelector('#page-compress details.card'); if (d) d.open = false; } } catch {}

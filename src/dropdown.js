@@ -26,11 +26,23 @@
   document.body.append(pill);
   let pillT = 0, pillEl = null;
   const hidePill = () => { clearTimeout(pillT); pill.hidden = true; pillEl = null; };
+  // Text cut off with "…" anywhere in the app shows its full text on hover, so nothing is ever unreadable.
+  const clipped = t => {
+    for (let n = t, i = 0; n && n.nodeType === 1 && i < 4; n = n.parentElement, i++) {
+      if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow === 'ellipsis') { const x = n.textContent.trim(); if (x) return [n, x]; }
+    }
+    return null;
+  };
   document.addEventListener('mouseover', e => {
-    const el = e.target.closest && e.target.closest('[title],[data-ttl]');
+    let el = e.target.closest && e.target.closest('[title],[data-ttl]'), text = '';
+    if (!el) { const c = e.target.nodeType === 1 && clipped(e.target); if (!c || c[0] === pillEl) return; [el, text] = c; }
     if (!el || el === pillEl || el.closest('#ddmenu,.cardmenu')) return;
-    if (el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.dataset.ttl = t; }
-    const text = el.dataset.ttl; if (!text) return;
+    if (!text) {
+      if (el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.dataset.ttl = t; }
+      text = el.dataset.ttl;
+      const c = clipped(e.target); if (c && c[0] !== el && el.contains(c[0])) text = c[1];   // a clipped label inside a button: show the label
+    }
+    if (!text) return;
     hidePill(); pillEl = el;
     pillT = setTimeout(() => {
       if (pillEl !== el || !el.isConnected || !el.matches(':hover')) return;
